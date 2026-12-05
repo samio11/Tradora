@@ -72,7 +72,7 @@ const envSchema = z.object({
   AI_TEXT_MODEL: z.string().default("baidu/ernie-5.5-flash-preview:free"),
   GEMINI_API_KEY: z.string().optional().default(""),
   GEMINI_CHAT_MODEL: z.string().default("gemini-2.5-flash"),
-  GEMINI_EMBEDDING_MODEL: z.string().default("text-embedding-004"),
+  GEMINI_EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
   GROQ_API_KEY: z.string().optional().default(""),
 });
 

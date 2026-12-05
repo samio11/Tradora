@@ -213,9 +213,31 @@ const updateTransaction = async (
   return updated;
 };
 
+const deleteTransaction = async (organizationId: string, userId: string, id: string) => {
+  const existing = await prisma.transaction.findFirst({
+    where: { id, organizationId },
+  });
+  if (!existing) throw new AppError(404, "Transaction not found");
+  if (existing.status === "COMPLETED") {
+    throw new AppError(400, "Completed transactions cannot be deleted; mark as CANCELLED instead");
+  }
+
+  await prisma.transaction.delete({ where: { id } });
+
+  await logActivity({
+    organizationId,
+    userId,
+    action: "TRANSACTION_DELETED",
+    entityType: "Transaction",
+    entityId: id,
+  });
+  await invalidateOrgCache(organizationId, ["analytics"]);
+};
+
 export const transactionsService = {
   createTransaction,
   listTransactions,
   getFinancialSummary,
   updateTransaction,
+  deleteTransaction,
 };

@@ -159,6 +159,21 @@ const getPurchaseOrderById = async (organizationId: string, id: string) => {
   const order = await prisma.purchaseOrder.findFirst({
     where: { id, organizationId, deletedAt: null },
     include: {
+      organization: {
+        select: {
+          id: true,
+          name: true,
+          address: true,
+          city: true,
+          state: true,
+          zipCode: true,
+          country: true,
+          phone: true,
+          email: true,
+          logo: true,
+          currency: true,
+        },
+      },
       supplier: true,
       warehouse: true,
       createdBy: { select: { id: true, name: true, email: true } },
@@ -351,10 +366,36 @@ const receivePurchaseOrder = async (params: {
   return updatedOrder;
 };
 
+const deletePurchaseOrder = async (organizationId: string, userId: string, id: string) => {
+  const existing = await prisma.purchaseOrder.findFirst({
+    where: { id, organizationId, deletedAt: null },
+  });
+  if (!existing) throw new AppError(404, "Purchase order not found");
+  if (existing.status !== "DRAFT" && existing.status !== "CANCELLED") {
+    throw new AppError(400, "Only DRAFT or CANCELLED purchase orders can be deleted");
+  }
+
+  const archived = await prisma.purchaseOrder.update({
+    where: { id },
+    data: { deletedAt: new Date() },
+  });
+
+  await logActivity({
+    organizationId,
+    userId,
+    action: "PURCHASE_ORDER_DELETED",
+    entityType: "PurchaseOrder",
+    entityId: id,
+  });
+  await invalidateOrgCache(organizationId, ["analytics"]);
+  return archived;
+};
+
 export const purchaseOrdersService = {
   createPurchaseOrder,
   listPurchaseOrders,
   getPurchaseOrderById,
   updatePurchaseOrder,
   receivePurchaseOrder,
+  deletePurchaseOrder,
 };

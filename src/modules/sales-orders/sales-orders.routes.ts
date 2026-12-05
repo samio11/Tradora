@@ -25,5 +25,6 @@ router.patch(
   validateRequest(updateSalesOrderSchema),
   salesOrdersController.update
 );
+router.delete("/:id", requirePermission("order:delete"), salesOrdersController.remove);
 
 export const salesOrdersRoutes = router;

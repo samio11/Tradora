@@ -214,6 +214,42 @@ export const switchActiveOrganization = async (organizationId: string, userId: s
   };
 };
 
+export const deleteOrganization = async (organizationId: string, userId: string) => {
+  const existing = await prisma.organization.findFirst({
+    where: { id: organizationId, deletedAt: null },
+  });
+  if (!existing) throw new AppError(404, "Organization not found");
+
+  const deleted = await prisma.$transaction(async (tx) => {
+    const archived = await tx.organization.update({
+      where: { id: organizationId },
+      data: {
+        deletedAt: new Date(),
+        slug: `${existing.slug}-deleted-${Date.now()}`,
+      },
+    });
+
+    await tx.user.updateMany({
+      where: { activeOrganizationId: organizationId },
+      data: { activeOrganizationId: null },
+    });
+
+    await logActivity({
+      organizationId,
+      userId,
+      action: "ORGANIZATION_ARCHIVED",
+      entityType: "Organization",
+      entityId: organizationId,
+      tx,
+    });
+
+    return archived;
+  });
+
+  await invalidateOrgCache(organizationId);
+  return deleted;
+};
+
 export const organizationsService = {
   createOrganization,
   listUserOrganizations,
@@ -221,4 +257,5 @@ export const organizationsService = {
   updateOrganization,
   uploadOrganizationLogo,
   switchActiveOrganization,
+  deleteOrganization,
 };

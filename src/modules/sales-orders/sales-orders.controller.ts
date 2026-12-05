@@ -59,4 +59,17 @@ const update = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const salesOrdersController = { create, list, getOne, update };
+const remove = catchAsync(async (req: Request, res: Response) => {
+  const so = await salesOrdersService.deleteSalesOrder(
+    req.organization!.id,
+    req.authUser!.id,
+    String(req.params.id)
+  );
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Sales order deleted successfully",
+    data: so,
+  });
+});
+
+export const salesOrdersController = { create, list, getOne, update, remove };

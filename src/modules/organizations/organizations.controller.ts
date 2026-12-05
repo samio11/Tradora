@@ -72,6 +72,19 @@ const switchOrganization = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const deleteOrganization = catchAsync(async (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  if (req.organization && req.organization.id !== id) {
+    throw new AppError(403, "Organization mismatch with active tenant context");
+  }
+  const deleted = await organizationsService.deleteOrganization(id, req.authUser!.id);
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Organization archived successfully",
+    data: deleted,
+  });
+});
+
 export const organizationsController = {
   createOrganization,
   listOrganizations,
@@ -79,4 +92,5 @@ export const organizationsController = {
   updateOrganization,
   uploadLogo,
   switchOrganization,
+  deleteOrganization,
 };
