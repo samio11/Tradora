@@ -1,0 +1,29 @@
+import { Router } from "express";
+import {
+  authenticate,
+  requireOrg,
+  requirePermission,
+} from "../../app/middlewares/auth.middleware";
+import { validateRequest } from "../../app/middlewares/validateRequest";
+import { salesOrdersController } from "./sales-orders.controller";
+import { createSalesOrderSchema, updateSalesOrderSchema } from "./sales-orders.validation";
+
+const router = Router();
+router.use(authenticate, requireOrg);
+
+router.post(
+  "/",
+  requirePermission("order:write"),
+  validateRequest(createSalesOrderSchema),
+  salesOrdersController.create
+);
+router.get("/", requirePermission("order:read"), salesOrdersController.list);
+router.get("/:id", requirePermission("order:read"), salesOrdersController.getOne);
+router.patch(
+  "/:id",
+  requirePermission("order:write"),
+  validateRequest(updateSalesOrderSchema),
+  salesOrdersController.update
+);
+
+export const salesOrdersRoutes = router;
