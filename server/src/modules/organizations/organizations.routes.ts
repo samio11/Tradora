@@ -54,4 +54,11 @@ router.post(
   organizationsController.uploadLogo
 );
 
+router.delete(
+  "/:id",
+  requireOrg,
+  requirePermission("org:delete"),
+  organizationsController.deleteOrganization
+);
+
 export const organizationsRoutes = router;

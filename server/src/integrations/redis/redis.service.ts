@@ -11,13 +11,21 @@ export const initRedis = async (): Promise<RedisClientType | null> => {
   }
 
   try {
-    const client: RedisClientType = config.REDIS_URL
-      ? createClient({ url: config.REDIS_URL })
+    const rawUrl = config.REDIS_URL.trim();
+    const hasScheme = rawUrl.startsWith("redis://") || rawUrl.startsWith("rediss://");
+
+    const client: RedisClientType = hasScheme
+      ? createClient({
+          url: rawUrl,
+          socket: {
+            reconnectStrategy: (retries) => (retries > 3 ? false : Math.min(retries * 200, 1000)),
+          },
+        })
       : createClient({
           username: config.REDIS_USERNAME || undefined,
           password: config.REDIS_PASSWORD || undefined,
           socket: {
-            host: config.REDIS_HOST,
+            host: rawUrl || config.REDIS_HOST,
             port: config.REDIS_PORT,
             reconnectStrategy: (retries) => (retries > 3 ? false : Math.min(retries * 200, 1000)),
           },
@@ -96,9 +104,13 @@ export const invalidateOrgCache = async (orgId: string, namespaces?: string[]): 
   if (!client) return;
 
   try {
-    const patterns =
+    const expanded =
       namespaces && namespaces.length > 0
-        ? namespaces.map((ns) => `tradora:org:${orgId}:${ns}:*`)
+        ? Array.from(new Set([...namespaces, "ai"]))
+        : [];
+    const patterns =
+      expanded.length > 0
+        ? expanded.map((ns) => `tradora:org:${orgId}:${ns}:*`)
         : [`tradora:org:${orgId}:*`];
 
     for (const pattern of patterns) {

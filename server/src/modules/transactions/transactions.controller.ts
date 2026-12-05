@@ -56,4 +56,17 @@ const update = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const transactionsController = { create, list, summary, update };
+const remove = catchAsync(async (req: Request, res: Response) => {
+  await transactionsService.deleteTransaction(
+    req.organization!.id,
+    req.authUser!.id,
+    String(req.params.id)
+  );
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Transaction deleted successfully",
+    data: null,
+  });
+});
+
+export const transactionsController = { create, list, summary, update, remove };

@@ -306,26 +306,85 @@ export const runControlledDatabaseTools = async (
     }
 
     if (intent === "PERFORMANCE_SUMMARY" && permissions.has("analytics:read")) {
-      const [productsCount, suppliersCount, customersCount, poCount, soCount, alerts] =
-        await Promise.all([
-          prisma.product.count({ where: { organizationId, deletedAt: null } }),
-          prisma.supplier.count({ where: { organizationId, deletedAt: null } }),
-          prisma.customer.count({ where: { organizationId, deletedAt: null } }),
-          prisma.purchaseOrder.count({ where: { organizationId, deletedAt: null } }),
-          prisma.salesOrder.count({ where: { organizationId, deletedAt: null } }),
-          inventoryService.getLowStockAlerts(organizationId),
-        ]);
+      const [
+        productsCount,
+        suppliersCount,
+        customersCount,
+        poCount,
+        soCount,
+        alerts,
+        monthTx,
+        monthSales,
+        monthPurchases,
+      ] = await Promise.all([
+        prisma.product.count({ where: { organizationId, deletedAt: null } }),
+        prisma.supplier.count({ where: { organizationId, deletedAt: null } }),
+        prisma.customer.count({ where: { organizationId, deletedAt: null } }),
+        prisma.purchaseOrder.count({ where: { organizationId, deletedAt: null } }),
+        prisma.salesOrder.count({ where: { organizationId, deletedAt: null } }),
+        inventoryService.getLowStockAlerts(organizationId),
+        prisma.transaction.findMany({
+          where: {
+            organizationId,
+            status: "COMPLETED",
+            transactionDate: { gte: startOfThisMonth },
+          },
+          select: { type: true, amount: true },
+        }),
+        prisma.salesOrder.findMany({
+          where: {
+            organizationId,
+            deletedAt: null,
+            status: { not: "CANCELLED" },
+            orderDate: { gte: startOfThisMonth },
+          },
+          select: { grandTotal: true },
+        }),
+        prisma.purchaseOrder.findMany({
+          where: {
+            organizationId,
+            deletedAt: null,
+            status: { not: "CANCELLED" },
+            orderDate: { gte: startOfThisMonth },
+          },
+          select: { grandTotal: true },
+        }),
+      ]);
+
+      let monthlyIncome = new Decimal(0);
+      let monthlyExpenses = new Decimal(0);
+      for (const tx of monthTx) {
+        if (tx.type === "INCOME") monthlyIncome = monthlyIncome.plus(tx.amount.toString());
+        else monthlyExpenses = monthlyExpenses.plus(tx.amount.toString());
+      }
+
+      const monthlySalesTotal = monthSales.reduce(
+        (acc, o) => acc.plus(o.grandTotal.toString()),
+        new Decimal(0)
+      );
+      const monthlyPurchasesTotal = monthPurchases.reduce(
+        (acc, o) => acc.plus(o.grandTotal.toString()),
+        new Decimal(0)
+      );
 
       results.push({
-        toolName: "Business Performance Snapshot",
+        toolName: "Monthly Business Performance Snapshot",
         summary: {
           currency,
+          monthStart: startOfThisMonth.toISOString(),
           productsCount,
           suppliersCount,
           customersCount,
           purchaseOrdersCount: poCount,
           salesOrdersCount: soCount,
           lowStockAlertsCount: alerts.length,
+          monthlyRevenue: toFixedMoney(monthlyIncome),
+          monthlyExpenses: toFixedMoney(monthlyExpenses),
+          monthlyNetCashFlow: toFixedMoney(monthlyIncome.minus(monthlyExpenses)),
+          monthlySalesOrdersCount: monthSales.length,
+          monthlySalesTotal: toFixedMoney(monthlySalesTotal),
+          monthlyPurchaseOrdersCount: monthPurchases.length,
+          monthlyPurchasesTotal: toFixedMoney(monthlyPurchasesTotal),
         },
       });
     }

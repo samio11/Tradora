@@ -28,5 +28,6 @@ router.patch(
   validateRequest(updateTransactionSchema),
   transactionsController.update
 );
+router.delete("/:id", requirePermission("transaction:write"), transactionsController.remove);
 
 export const transactionsRoutes = router;

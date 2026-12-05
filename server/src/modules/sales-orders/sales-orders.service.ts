@@ -221,6 +221,21 @@ const getSalesOrderById = async (organizationId: string, id: string) => {
   const order = await prisma.salesOrder.findFirst({
     where: { id, organizationId, deletedAt: null },
     include: {
+      organization: {
+        select: {
+          id: true,
+          name: true,
+          address: true,
+          city: true,
+          state: true,
+          zipCode: true,
+          country: true,
+          phone: true,
+          email: true,
+          logo: true,
+          currency: true,
+        },
+      },
       customer: true,
       warehouse: true,
       createdBy: { select: { id: true, name: true, email: true } },
@@ -370,9 +385,35 @@ const updateSalesOrder = async (params: {
   return updated;
 };
 
+const deleteSalesOrder = async (organizationId: string, userId: string, id: string) => {
+  const existing = await prisma.salesOrder.findFirst({
+    where: { id, organizationId, deletedAt: null },
+  });
+  if (!existing) throw new AppError(404, "Sales order not found");
+  if ((existing.status !== "DRAFT" && existing.status !== "CANCELLED") || existing.stockDeducted) {
+    throw new AppError(400, "Only DRAFT or CANCELLED sales orders without active stock deduction can be deleted");
+  }
+
+  const archived = await prisma.salesOrder.update({
+    where: { id },
+    data: { deletedAt: new Date() },
+  });
+
+  await logActivity({
+    organizationId,
+    userId,
+    action: "SALES_ORDER_DELETED",
+    entityType: "SalesOrder",
+    entityId: id,
+  });
+  await invalidateOrgCache(organizationId, ["analytics"]);
+  return archived;
+};
+
 export const salesOrdersService = {
   createSalesOrder,
   listSalesOrders,
   getSalesOrderById,
   updateSalesOrder,
+  deleteSalesOrder,
 };

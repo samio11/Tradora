@@ -71,4 +71,17 @@ const receive = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const purchaseOrdersController = { create, list, getOne, update, receive };
+const remove = catchAsync(async (req: Request, res: Response) => {
+  const po = await purchaseOrdersService.deletePurchaseOrder(
+    req.organization!.id,
+    req.authUser!.id,
+    String(req.params.id)
+  );
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Purchase order deleted successfully",
+    data: po,
+  });
+});
+
+export const purchaseOrdersController = { create, list, getOne, update, receive, remove };

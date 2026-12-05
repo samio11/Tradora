@@ -35,5 +35,6 @@ router.post(
   validateRequest(receivePurchaseOrderSchema),
   purchaseOrdersController.receive
 );
+router.delete("/:id", requirePermission("order:delete"), purchaseOrdersController.remove);
 
 export const purchaseOrdersRoutes = router;

@@ -55,6 +55,11 @@ const options: swaggerJsdoc.Options = {
         get: { tags: ["Organizations"], summary: "List organizations", responses: { "200": { description: "OK" } } },
         post: { tags: ["Organizations"], summary: "Create organization", responses: { "201": { description: "Created" } } },
       },
+      "/organizations/{id}": {
+        get: { tags: ["Organizations"], summary: "Get organization details", responses: { "200": { description: "OK" } } },
+        patch: { tags: ["Organizations"], summary: "Update organization", responses: { "200": { description: "OK" } } },
+        delete: { tags: ["Organizations"], summary: "Archive organization (OWNER only)", responses: { "200": { description: "Archived" } } },
+      },
       "/suppliers": {
         get: { tags: ["Suppliers"], summary: "List suppliers", responses: { "200": { description: "OK" } } },
         post: { tags: ["Suppliers"], summary: "Create supplier", responses: { "201": { description: "Created" } } },
@@ -94,12 +99,22 @@ const options: swaggerJsdoc.Options = {
         get: { tags: ["Purchase Orders"], summary: "List purchase orders", responses: { "200": { description: "OK" } } },
         post: { tags: ["Purchase Orders"], summary: "Create purchase order", responses: { "201": { description: "Created" } } },
       },
+      "/purchase-orders/{id}": {
+        get: { tags: ["Purchase Orders"], summary: "Get purchase order details", responses: { "200": { description: "OK" } } },
+        patch: { tags: ["Purchase Orders"], summary: "Update purchase order", responses: { "200": { description: "OK" } } },
+        delete: { tags: ["Purchase Orders"], summary: "Delete draft/cancelled purchase order", responses: { "200": { description: "Deleted" } } },
+      },
       "/purchase-orders/{id}/receive": {
         post: { tags: ["Purchase Orders"], summary: "Receive PO items into warehouse stock", responses: { "200": { description: "Received" } } },
       },
       "/sales-orders": {
         get: { tags: ["Sales Orders"], summary: "List sales orders", responses: { "200": { description: "OK" } } },
         post: { tags: ["Sales Orders"], summary: "Create sales order", responses: { "201": { description: "Created" } } },
+      },
+      "/sales-orders/{id}": {
+        get: { tags: ["Sales Orders"], summary: "Get sales order details", responses: { "200": { description: "OK" } } },
+        patch: { tags: ["Sales Orders"], summary: "Update sales order", responses: { "200": { description: "OK" } } },
+        delete: { tags: ["Sales Orders"], summary: "Delete draft/cancelled sales order", responses: { "200": { description: "Deleted" } } },
       },
       "/shipments": {
         get: { tags: ["Shipments"], summary: "List shipments", responses: { "200": { description: "OK" } } },
@@ -118,6 +133,12 @@ const options: swaggerJsdoc.Options = {
       "/ai/documents": {
         get: { tags: ["AI Assistant"], summary: "List uploaded knowledge base documents", responses: { "200": { description: "OK" } } },
         post: { tags: ["AI Assistant"], summary: "Upload and embed a PDF/DOCX/TXT/CSV document", responses: { "201": { description: "Created" } } },
+      },
+      "/ai/documents/{id}/reprocess": {
+        post: { tags: ["AI Assistant"], summary: "Re-chunk and re-embed a document", responses: { "200": { description: "Reprocessed" } } },
+      },
+      "/ai/documents/{id}": {
+        delete: { tags: ["AI Assistant"], summary: "Delete a document and its vector chunks", responses: { "200": { description: "Deleted" } } },
       },
     },
   },

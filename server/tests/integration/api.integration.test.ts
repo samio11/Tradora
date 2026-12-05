@@ -457,7 +457,7 @@ describe("Tradora Backend Integration Suite (PostgreSQL + Better Auth + Multi-Te
     expect(procRes.body.data.length).toBe(1);
   });
 
-  it("uploads, lists, reprocesses, and deletes an AI Knowledge Base document", async () => {
+  it("uploads, embeds in pgvector, reprocesses, queries via RAG chat with tenant isolation, and deletes", async () => {
     const uploadRes = await request(app)
       .post("/api/v1/ai/documents")
       .set("Cookie", cookieA)
@@ -466,7 +466,7 @@ describe("Tradora Backend Integration Suite (PostgreSQL + Better Auth + Multi-Te
       .attach(
         "file",
         Buffer.from(
-          "Supplier Agreement: Dhaka Yarn Co provides Net 30 payment terms and 14-day return warranty on defective cotton rolls."
+          "Supplier Agreement Clause XZ-99: Dhaka Yarn Co provides Net 30 payment terms, a 14-day return warranty on defective cotton rolls, a late penalty fee of 2.5% per delayed week, and a minimum order quantity of 500 units."
         ),
         { filename: "contract.txt", contentType: "text/plain" }
       );
@@ -475,13 +475,73 @@ describe("Tradora Backend Integration Suite (PostgreSQL + Better Auth + Multi-Te
     expect(uploadRes.body.data.status).toBe("PROCESSED");
     expect(uploadRes.body.data.chunkCount).toBeGreaterThanOrEqual(1);
 
-    // Org B cannot see Org A's document
+    // Verify pgvector embedding was actually stored in PostgreSQL
+    const vectorRows = await prisma.$queryRawUnsafe<Array<{ dims: number }>>(
+      `SELECT vector_dims(embedding)::int AS dims FROM document_chunks WHERE "documentId" = $1 AND embedding IS NOT NULL`,
+      documentId
+    );
+    expect(vectorRows.length).toBeGreaterThanOrEqual(1);
+    expect(vectorRows[0].dims).toBeGreaterThan(0);
+
+    // Reprocess document
+    const reprocessRes = await request(app)
+      .post(`/api/v1/ai/documents/${documentId}/reprocess`)
+      .set("Cookie", cookieA)
+      .set("x-organization-id", orgAId);
+    expect(reprocessRes.status).toBe(200);
+    expect(reprocessRes.body.data.status).toBe("PROCESSED");
+
+    // Org A queries RAG assistant about uploaded document
+    const chatResA = await request(app)
+      .post("/api/v1/ai/chat")
+      .set("Cookie", cookieA)
+      .set("x-organization-id", orgAId)
+      .send({
+        question: "What is the late penalty fee and minimum order quantity in Clause XZ-99?",
+      });
+    expect(chatResA.status).toBe(200);
+    const answerA = String(chatResA.body.data.answer);
+    expect(answerA).toMatch(/2\.5%/);
+    expect(answerA).toMatch(/500/);
+    const docSourcesA = (chatResA.body.data.sources as Array<{ type: string; documentId?: string }>).filter(
+      (s) => s.type === "document"
+    );
+    expect(docSourcesA.some((s) => s.documentId === documentId)).toBe(true);
+
+    const conversationId = chatResA.body.data.conversationId;
+    const convRes = await request(app)
+      .get(`/api/v1/ai/conversations/${conversationId}`)
+      .set("Cookie", cookieA)
+      .set("x-organization-id", orgAId);
+    expect(convRes.status).toBe(200);
+    expect(convRes.body.data.messages.length).toBe(2);
+
+    // Org B cannot see Org A's document or retrieve its chunks in RAG chat
     const orgBDocs = await request(app)
       .get("/api/v1/ai/documents")
       .set("Cookie", cookieB)
       .set("x-organization-id", orgBId);
     expect(orgBDocs.status).toBe(200);
     expect(orgBDocs.body.data.length).toBe(0);
+
+    const chatResB = await request(app)
+      .post("/api/v1/ai/chat")
+      .set("Cookie", cookieB)
+      .set("x-organization-id", orgBId)
+      .send({
+        question: "What does Clause XZ-99 say about penalty fee?",
+      });
+    expect(chatResB.status).toBe(200);
+    const docSourcesB = (chatResB.body.data.sources as Array<{ type: string; documentId?: string }>).filter(
+      (s) => s.type === "document"
+    );
+    expect(docSourcesB.length).toBe(0);
+
+    const delConv = await request(app)
+      .delete(`/api/v1/ai/conversations/${conversationId}`)
+      .set("Cookie", cookieA)
+      .set("x-organization-id", orgAId);
+    expect(delConv.status).toBe(200);
 
     const delDoc = await request(app)
       .delete(`/api/v1/ai/documents/${documentId}`)
