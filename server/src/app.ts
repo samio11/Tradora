@@ -4,7 +4,7 @@ import express, { Application, Request, Response } from "express";
 import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import { toNodeHandler } from "better-auth/node";
-import config from "./app/config/index.js";
+import config, { frontendOrigins } from "./app/config/index.js";
 import { auth } from "./app/config/auth.js";
 import { httpLogger } from "./app/config/logger.js";
 import prisma from "./app/config/prisma.js";
@@ -28,7 +28,7 @@ app.use(
 
 app.use(
   cors({
-    origin: [config.FRONTEND_URL, config.BACKEND_URL],
+    origin: [...frontendOrigins, config.BACKEND_URL],
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "x-organization-id"],

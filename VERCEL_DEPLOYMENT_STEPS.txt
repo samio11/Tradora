@@ -10,11 +10,9 @@ They must be deployed as TWO Vercel projects, both connected to:
 
 IMPORTANT CURRENT STATUS
 ------------------------
-The GitHub main branch does not yet include the deployment fixes in the
-current local workspace. The current Vercel team has a project named
-"server", but it is connected to samio11/Mealio. Do NOT use or change that
-project for Tradora. In the Vercel screen, use the separate
-"New repository detected - samio11/Tradora" card and its Import button.
+Tradora is deployed as two Vercel projects: "tradora-client" and
+"tradora-api". The existing Vercel project named "server" is connected to
+samio11/Mealio. Do NOT use or change that project for Tradora.
 
 Do not deploy from the existing client/ or server/ folders with the Vercel
 CLI until their .vercel project links have been corrected. They currently
@@ -81,7 +79,8 @@ depends on it.
 
 For this Vercel team, use:
   BACKEND_URL=https://tradora-api-samios-projects.vercel.app
-  FRONTEND_URL=https://tradora-client-samios-projects.vercel.app
+  FRONTEND_URL=https://tradora-client.vercel.app
+  FRONTEND_URLS=https://tradora-client-samios-projects.vercel.app
   BETTER_AUTH_URL=https://tradora-api-samios-projects.vercel.app/api/v1/auth
 
 Before the first production release, run Prisma migrations against the
@@ -146,7 +145,9 @@ QUICK TROUBLESHOOTING
 - Client font build errors: confirm client/src/app/layout.tsx and the local
   font dependencies were included in the branch.
 - API database down: verify DATABASE_URL and production migrations.
-- Login/CORS errors: verify FRONTEND_URL, BACKEND_URL, BETTER_AUTH_URL,
-  NEXT_PUBLIC_API_URL, and OAuth provider URLs all use the deployed domains.
+- Login/CORS errors: FRONTEND_URL must exactly match the browser's website
+  origin. Add alternate production website aliases to FRONTEND_URLS as a
+  comma-separated list. Verify BACKEND_URL, BETTER_AUTH_URL,
+  NEXT_PUBLIC_API_URL, and OAuth provider URLs use the deployed domains.
 - Never point the Tradora deployment at the existing Vercel "server" project;
   that project belongs to Mealio.
