@@ -79,9 +79,10 @@ OAuth, SMTP, Cloudinary, or AI provider variables only for features you use.
 Redis is optional for the app, but configure it if your production setup
 depends on it.
 
-Set BACKEND_URL to the API origin, FRONTEND_URL to the website origin, and
-BETTER_AUTH_URL to the API auth endpoint (the sample format is
-https://<api-domain>/api/v1/auth).
+For this Vercel team, use:
+  BACKEND_URL=https://tradora-api-samios-projects.vercel.app
+  FRONTEND_URL=https://tradora-client-samios-projects.vercel.app
+  BETTER_AUTH_URL=https://tradora-api-samios-projects.vercel.app/api/v1/auth
 
 Before the first production release, run Prisma migrations against the
 production database using the release process and the production
@@ -104,8 +105,8 @@ Set:
 
 Add these environment variables for Preview and Production, using the
 correct API and website URLs for each environment:
-  NEXT_PUBLIC_API_URL=https://<api-domain>/api/v1
-  NEXT_PUBLIC_APP_URL=https://<website-domain>
+  NEXT_PUBLIC_API_URL=https://tradora-api-samios-projects.vercel.app/api/v1
+  NEXT_PUBLIC_APP_URL=https://tradora-client-samios-projects.vercel.app
 
 Do not add VERCEL_OIDC_TOKEN as an application environment variable. Never
 commit or upload .env, .env.local, or any secret values to GitHub.
