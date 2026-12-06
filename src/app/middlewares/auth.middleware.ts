@@ -1,10 +1,10 @@
 import { NextFunction, Request, Response } from "express";
 import { Role } from "@prisma/client";
 import { fromNodeHeaders } from "better-auth/node";
-import { auth } from "../config/auth";
-import prisma from "../config/prisma";
-import { AppError } from "../errors/AppError";
-import { Permission, ROLE_PERMISSIONS } from "../../shared/constants/rbac";
+import { auth } from "../config/auth.js";
+import prisma from "../config/prisma.js";
+import { AppError } from "../errors/AppError.js";
+import { Permission, ROLE_PERMISSIONS } from "../../shared/constants/rbac.js";
 
 export const authenticate = async (
   req: Request,

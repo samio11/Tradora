@@ -3,13 +3,13 @@ import {
   authenticate,
   requireOrg,
   requirePermission,
-} from "../../app/middlewares/auth.middleware";
-import { validateRequest } from "../../app/middlewares/validateRequest";
-import { transactionsController } from "./transactions.controller";
+} from "../../app/middlewares/auth.middleware.js";
+import { validateRequest } from "../../app/middlewares/validateRequest.js";
+import { transactionsController } from "./transactions.controller.js";
 import {
   createTransactionSchema,
   updateTransactionSchema,
-} from "./transactions.validation";
+} from "./transactions.validation.js";
 
 const router = Router();
 router.use(authenticate, requireOrg);

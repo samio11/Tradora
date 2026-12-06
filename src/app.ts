@@ -4,17 +4,17 @@ import express, { Application, Request, Response } from "express";
 import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import { toNodeHandler } from "better-auth/node";
-import config from "./app/config";
-import { auth } from "./app/config/auth";
-import { httpLogger } from "./app/config/logger";
-import prisma from "./app/config/prisma";
-import { swaggerSpec } from "./app/config/swagger";
-import { globalErrorHandler } from "./app/middlewares/globalErrorHandler";
-import { notFound } from "./app/middlewares/notFound";
-import { apiRateLimiter } from "./app/middlewares/rateLimiter";
-import { rootRouter } from "./app/routes";
-import { getRedisClient } from "./integrations/redis/redis.service";
-import { authCustomRoutes } from "./modules/auth/auth.routes";
+import config from "./app/config/index.js";
+import { auth } from "./app/config/auth.js";
+import { httpLogger } from "./app/config/logger.js";
+import prisma from "./app/config/prisma.js";
+import { swaggerSpec } from "./app/config/swagger.js";
+import { globalErrorHandler } from "./app/middlewares/globalErrorHandler.js";
+import { notFound } from "./app/middlewares/notFound.js";
+import { apiRateLimiter } from "./app/middlewares/rateLimiter.js";
+import { rootRouter } from "./app/routes/index.js";
+import { getRedisClient } from "./integrations/redis/redis.service.js";
+import { authCustomRoutes } from "./modules/auth/auth.routes.js";
 
 const app: Application = express();
 

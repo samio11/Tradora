@@ -1,7 +1,7 @@
 import { v2 as cloudinary, UploadApiResponse } from "cloudinary";
-import config from "../../app/config";
-import { AppError } from "../../app/errors/AppError";
-import { logger } from "../../app/config/logger";
+import config from "../../app/config/index.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { logger } from "../../app/config/logger.js";
 
 const isCloudinaryConfigured = Boolean(
   config.CLOUDINARY_CLOUD_NAME && config.CLOUDINARY_API_KEY && config.CLOUDINARY_API_SECRET

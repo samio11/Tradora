@@ -3,14 +3,14 @@ import {
   authenticate,
   requireOrg,
   requirePermission,
-} from "../../app/middlewares/auth.middleware";
-import { uploadImage } from "../../app/middlewares/upload";
-import { validateRequest } from "../../app/middlewares/validateRequest";
-import { organizationsController } from "./organizations.controller";
+} from "../../app/middlewares/auth.middleware.js";
+import { uploadImage } from "../../app/middlewares/upload.js";
+import { validateRequest } from "../../app/middlewares/validateRequest.js";
+import { organizationsController } from "./organizations.controller.js";
 import {
   createOrganizationSchema,
   updateOrganizationSchema,
-} from "./organizations.validation";
+} from "./organizations.validation.js";
 
 const router = Router();
 

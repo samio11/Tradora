@@ -1,12 +1,12 @@
 import crypto from "crypto";
 import { Role } from "@prisma/client";
-import config from "../../app/config";
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
-import { uploadImageBuffer } from "../../integrations/cloudinary/cloudinary.service";
-import { sendOrganizationInvitationEmail } from "../../integrations/email/email.service";
-import { logActivity } from "../../shared/helpers/activity.helper";
-import { createNotification } from "../../shared/helpers/notification.helper";
+import config from "../../app/config/index.js";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { uploadImageBuffer } from "../../integrations/cloudinary/cloudinary.service.js";
+import { sendOrganizationInvitationEmail } from "../../integrations/email/email.service.js";
+import { logActivity } from "../../shared/helpers/activity.helper.js";
+import { createNotification } from "../../shared/helpers/notification.helper.js";
 
 const getProfile = async (userId: string) => {
   const user = await prisma.user.findUnique({

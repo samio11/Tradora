@@ -3,11 +3,11 @@ import {
   authenticate,
   requireOrg,
   requirePermission,
-} from "../../app/middlewares/auth.middleware";
-import { uploadImage } from "../../app/middlewares/upload";
-import { validateRequest } from "../../app/middlewares/validateRequest";
-import { productsController } from "./products.controller";
-import { createProductSchema, updateProductSchema } from "./products.validation";
+} from "../../app/middlewares/auth.middleware.js";
+import { uploadImage } from "../../app/middlewares/upload.js";
+import { validateRequest } from "../../app/middlewares/validateRequest.js";
+import { productsController } from "./products.controller.js";
+import { createProductSchema, updateProductSchema } from "./products.validation.js";
 
 const router = Router();
 router.use(authenticate, requireOrg);

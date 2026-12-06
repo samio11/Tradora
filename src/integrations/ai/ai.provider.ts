@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
-import config from "../../app/config";
-import { logger } from "../../app/config/logger";
-import { AppError } from "../../app/errors/AppError";
+import config from "../../app/config/index.js";
+import { logger } from "../../app/config/logger.js";
+import { AppError } from "../../app/errors/AppError.js";
 
 export interface ChatMessageInput {
   role: "system" | "user" | "assistant";

@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import { catchAsync } from "../../app/utils/catchAsync";
-import { sendResponse } from "../../app/utils/sendResponse";
-import { tasksService } from "./tasks.service";
+import { catchAsync } from "../../app/utils/catchAsync.js";
+import { sendResponse } from "../../app/utils/sendResponse.js";
+import { tasksService } from "./tasks.service.js";
 
 const list = catchAsync(async (req: Request, res: Response) => {
   const result = await tasksService.listTasks(

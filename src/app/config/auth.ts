@@ -1,11 +1,11 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import config from "./index";
-import prisma from "./prisma";
+import config from "./index.js";
+import prisma from "./prisma.js";
 import {
   sendResetPasswordEmail,
   sendVerificationEmail,
-} from "../../integrations/email/email.service";
+} from "../../integrations/email/email.service.js";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {

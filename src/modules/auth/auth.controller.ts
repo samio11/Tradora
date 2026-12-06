@@ -1,10 +1,10 @@
 import { Request, Response } from "express";
 import { fromNodeHeaders } from "better-auth/node";
-import { auth } from "../../app/config/auth";
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
-import { catchAsync } from "../../app/utils/catchAsync";
-import { sendResponse } from "../../app/utils/sendResponse";
+import { auth } from "../../app/config/auth.js";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { catchAsync } from "../../app/utils/catchAsync.js";
+import { sendResponse } from "../../app/utils/sendResponse.js";
 
 const forwardSetCookies = (webResponse: globalThis.Response, res: Response): void => {
   const headersAny = webResponse.headers as unknown as {

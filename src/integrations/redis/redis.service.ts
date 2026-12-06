@@ -1,6 +1,6 @@
 import { createClient, RedisClientType } from "redis";
-import config from "../../app/config";
-import { logger } from "../../app/config/logger";
+import config from "../../app/config/index.js";
+import { logger } from "../../app/config/logger.js";
 
 let redisClient: RedisClientType | null = null;
 let isRedisReady = false;

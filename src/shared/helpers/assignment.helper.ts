@@ -1,5 +1,5 @@
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
 
 export const assertOrganizationAssignee = async (
   organizationId: string,

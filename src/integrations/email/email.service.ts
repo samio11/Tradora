@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
-import config from "../../app/config";
-import { logger } from "../../app/config/logger";
+import config from "../../app/config/index.js";
+import { logger } from "../../app/config/logger.js";
 
 const isSmtpConfigured = Boolean(config.SMTP_HOST && config.SMTP_USER && config.SMTP_PASS);
 

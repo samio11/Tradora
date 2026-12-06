@@ -1,12 +1,12 @@
 import { Currency } from "@prisma/client";
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
-import { uploadImageBuffer } from "../../integrations/cloudinary/cloudinary.service";
-import { invalidateOrgCache } from "../../integrations/redis/redis.service";
-import { MARKET_DEFAULTS } from "../../shared/constants/rbac";
-import { logActivity } from "../../shared/helpers/activity.helper";
-import { toPrismaDecimal } from "../../shared/helpers/decimal.helper";
-import { slugify } from "../../shared/helpers/sanitize.helper";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { uploadImageBuffer } from "../../integrations/cloudinary/cloudinary.service.js";
+import { invalidateOrgCache } from "../../integrations/redis/redis.service.js";
+import { MARKET_DEFAULTS } from "../../shared/constants/rbac.js";
+import { logActivity } from "../../shared/helpers/activity.helper.js";
+import { toPrismaDecimal } from "../../shared/helpers/decimal.helper.js";
+import { slugify } from "../../shared/helpers/sanitize.helper.js";
 
 const inferMarketDefaults = (countryInput: string) => {
   const normalized = countryInput.trim().toLowerCase();

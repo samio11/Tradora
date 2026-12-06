@@ -1,20 +1,21 @@
 import pino from "pino";
 import pinoHttp from "pino-http";
-import config from "./index";
+import config from "./index.js";
+
+const usePrettyTransport = config.NODE_ENV === "development" && process.env.VERCEL !== "1";
 
 export const logger = pino({
   level: config.NODE_ENV === "test" ? "silent" : config.NODE_ENV === "production" ? "info" : "debug",
-  transport:
-    config.NODE_ENV === "development"
-      ? {
-          target: "pino-pretty",
-          options: {
-            colorize: true,
-            translateTime: "SYS:standard",
-            ignore: "pid,hostname",
-          },
-        }
-      : undefined,
+  transport: usePrettyTransport
+    ? {
+        target: "pino-pretty",
+        options: {
+          colorize: true,
+          translateTime: "SYS:standard",
+          ignore: "pid,hostname",
+        },
+      }
+    : undefined,
   redact: {
     paths: [
       "req.headers.authorization",

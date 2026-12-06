@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import { catchAsync } from "../../app/utils/catchAsync";
-import { sendResponse } from "../../app/utils/sendResponse";
-import { analyticsService } from "./analytics.service";
+import { catchAsync } from "../../app/utils/catchAsync.js";
+import { sendResponse } from "../../app/utils/sendResponse.js";
+import { analyticsService } from "./analytics.service.js";
 
 const dashboard = catchAsync(async (req: Request, res: Response) => {
   const data = await analyticsService.getDashboardData(

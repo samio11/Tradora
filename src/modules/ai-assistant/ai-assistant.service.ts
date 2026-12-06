@@ -1,24 +1,24 @@
 import crypto from "crypto";
 import { Prisma, Role } from "@prisma/client";
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
-import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination.js";
 import {
   generateChatCompletion,
   generateEmbedding,
-} from "../../integrations/ai/ai.provider";
-import { chunkText, extractDocumentText } from "../../integrations/ai/documentParser";
+} from "../../integrations/ai/ai.provider.js";
+import { chunkText, extractDocumentText } from "../../integrations/ai/documentParser.js";
 import {
   getOrgCache,
   invalidateOrgCache,
   setOrgCache,
-} from "../../integrations/redis/redis.service";
-import { logActivity } from "../../shared/helpers/activity.helper";
+} from "../../integrations/redis/redis.service.js";
+import { logActivity } from "../../shared/helpers/activity.helper.js";
 import {
   isValidDocumentExtension,
   sanitizeUntrustedText,
-} from "../../shared/helpers/sanitize.helper";
-import { classifyQuestion, runControlledDatabaseTools } from "./ai-assistant.dbTools";
+} from "../../shared/helpers/sanitize.helper.js";
+import { classifyQuestion, runControlledDatabaseTools } from "./ai-assistant.dbTools.js";
 
 interface RetrievedChunk {
   id: string;

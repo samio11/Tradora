@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import { catchAsync } from "../../app/utils/catchAsync";
-import { sendResponse } from "../../app/utils/sendResponse";
-import { procurementService } from "./procurement.service";
+import { catchAsync } from "../../app/utils/catchAsync.js";
+import { sendResponse } from "../../app/utils/sendResponse.js";
+import { procurementService } from "./procurement.service.js";
 
 const reorderSuggestions = catchAsync(async (req: Request, res: Response) => {
   const data = await procurementService.getReorderSuggestions(req.organization!.id);
