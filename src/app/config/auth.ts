@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import config from "./index.js";
+import config, { frontendOrigins } from "./index.js";
 import prisma from "./prisma.js";
 import {
   sendResetPasswordEmail,
@@ -14,7 +14,7 @@ export const auth = betterAuth({
   secret: config.BETTER_AUTH_SECRET,
   baseURL: config.BACKEND_URL,
   basePath: "/api/v1/auth",
-  trustedOrigins: [config.FRONTEND_URL, config.BACKEND_URL],
+  trustedOrigins: [...frontendOrigins, config.BACKEND_URL],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
@@ -73,7 +73,7 @@ export const auth = betterAuth({
   advanced: {
     defaultCookieAttributes: {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: config.NODE_ENV === "production" ? "none" : "lax",
       secure: config.NODE_ENV === "production",
     },
   },

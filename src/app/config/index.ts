@@ -1,6 +1,7 @@
 import dotenv from "dotenv";
 import path from "path";
 import { z } from "zod";
+import { getFrontendOrigins } from "./origins.js";
 
 dotenv.config({ path: path.join(process.cwd(), ".env") });
 
@@ -8,6 +9,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().int().positive().default(5000),
   FRONTEND_URL: z.string().default("http://localhost:3000"),
+  FRONTEND_URLS: z.string().default(""),
   BACKEND_URL: z.string().default("http://localhost:5000"),
 
   DATABASE_URL: z
@@ -84,4 +86,5 @@ if (!parsed.success) {
 }
 
 export const config = parsed.data;
+export const frontendOrigins = getFrontendOrigins(config.FRONTEND_URL, config.FRONTEND_URLS);
 export default config;
