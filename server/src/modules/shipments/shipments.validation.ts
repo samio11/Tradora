@@ -9,6 +9,7 @@ export const createShipmentSchema = z.object({
     shippingCost: z.coerce.number().min(0).default(0),
     estimatedDeliveryDate: z.string().datetime().optional().nullable(),
     notes: z.string().trim().max(500).optional(),
+    assignedToId: z.string().trim().min(1).optional().nullable(),
   }),
 });
 
@@ -31,5 +32,6 @@ export const updateShipmentSchema = z.object({
     note: z.string().trim().max(500).optional(),
     estimatedDeliveryDate: z.string().datetime().optional().nullable(),
     actualDeliveryDate: z.string().datetime().optional().nullable(),
+    assignedToId: z.string().trim().min(1).optional().nullable(),
   }),
 });

@@ -4,7 +4,8 @@ export const createSalesOrderSchema = z.object({
   body: z.object({
     customerId: z.string().trim().min(1),
     warehouseId: z.string().trim().min(1),
-    status: z.enum(["DRAFT", "CONFIRMED"]).optional(),
+    status: z.enum(["DRAFT"]).optional(),
+    assignedToId: z.string().trim().min(1).optional().nullable(),
     discountAmount: z.coerce.number().min(0).optional(),
     taxRate: z.coerce.number().min(0).max(100).optional(),
     shippingCost: z.coerce.number().min(0).optional(),
@@ -35,5 +36,6 @@ export const updateSalesOrderSchema = z.object({
       .enum(["BKASH", "NAGAD", "STRIPE", "BANK_TRANSFER", "CARD", "CASH", "OTHER"])
       .optional(),
     notes: z.string().trim().max(1000).optional().nullable(),
+    assignedToId: z.string().trim().min(1).optional().nullable(),
   }),
 });

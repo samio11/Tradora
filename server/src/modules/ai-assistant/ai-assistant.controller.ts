@@ -49,7 +49,8 @@ const chat = catchAsync(async (req: Request, res: Response) => {
 const listConversations = catchAsync(async (req: Request, res: Response) => {
   const items = await aiAssistantService.listConversations(
     req.organization!.id,
-    req.authUser!.id
+    req.authUser!.id,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -62,6 +63,7 @@ const getConversation = catchAsync(async (req: Request, res: Response) => {
   const conversation = await aiAssistantService.getConversationById(
     req.organization!.id,
     req.authUser!.id,
+    req.memberRole!,
     String(req.params.id)
   );
   sendResponse(res, {
@@ -75,6 +77,7 @@ const deleteConversation = catchAsync(async (req: Request, res: Response) => {
   await aiAssistantService.deleteConversation(
     req.organization!.id,
     req.authUser!.id,
+    req.memberRole!,
     String(req.params.id)
   );
   sendResponse(res, {
@@ -101,6 +104,8 @@ const uploadDocument = catchAsync(async (req: Request, res: Response) => {
 const listDocuments = catchAsync(async (req: Request, res: Response) => {
   const result = await aiAssistantService.listDocuments(
     req.organization!.id,
+    req.authUser!.id,
+    req.memberRole!,
     req.query as Record<string, unknown>
   );
   sendResponse(res, {
@@ -115,6 +120,7 @@ const reprocessDocument = catchAsync(async (req: Request, res: Response) => {
   const doc = await aiAssistantService.reprocessDocument(
     req.organization!.id,
     req.authUser!.id,
+    req.memberRole!,
     String(req.params.id)
   );
   sendResponse(res, {
@@ -128,6 +134,7 @@ const deleteDocument = catchAsync(async (req: Request, res: Response) => {
   await aiAssistantService.deleteDocument(
     req.organization!.id,
     req.authUser!.id,
+    req.memberRole!,
     String(req.params.id)
   );
   sendResponse(res, {

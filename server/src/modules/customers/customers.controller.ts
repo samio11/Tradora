@@ -19,7 +19,9 @@ const create = catchAsync(async (req: Request, res: Response) => {
 const list = catchAsync(async (req: Request, res: Response) => {
   const result = await customersService.listCustomers(
     req.organization!.id,
-    req.query as Record<string, unknown>
+    req.query as Record<string, unknown>,
+    req.authUser!.id,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -32,7 +34,9 @@ const list = catchAsync(async (req: Request, res: Response) => {
 const getOne = catchAsync(async (req: Request, res: Response) => {
   const customer = await customersService.getCustomerById(
     req.organization!.id,
-    String(req.params.id)
+    String(req.params.id),
+    req.authUser!.id,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,

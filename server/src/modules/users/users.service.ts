@@ -64,7 +64,36 @@ const updateProfile = async (
   });
 };
 
-const listOrgMembers = async (organizationId: string) => {
+const listOrgMembers = async (organizationId: string, userId: string, role: Role) => {
+  if (role === "STAFF") {
+    return prisma.organizationMember.findMany({
+      where: { organizationId, userId },
+      select: {
+        id: true,
+        organizationId: true,
+        userId: true,
+        role: true,
+        createdAt: true,
+        user: { select: { id: true, name: true, image: true } },
+      },
+    });
+  }
+
+  if (role === "MANAGER") {
+    return prisma.organizationMember.findMany({
+      where: { organizationId, role: "STAFF" },
+      select: {
+        id: true,
+        organizationId: true,
+        userId: true,
+        role: true,
+        createdAt: true,
+        user: { select: { id: true, name: true, image: true } },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+  }
+
   return prisma.organizationMember.findMany({
     where: { organizationId },
     include: {
@@ -90,7 +119,15 @@ const inviteMember = async (params: {
   inviterName: string;
   email: string;
   role: Role;
+  actorRole: Role;
 }) => {
+  if (params.role === "OWNER") {
+    throw new AppError(400, "Ownership can be transferred only through role management");
+  }
+  if (params.actorRole === "ADMIN" && params.role === "ADMIN") {
+    throw new AppError(403, "ADMIN can invite only MANAGER or STAFF members");
+  }
+
   const existingUser = await prisma.user.findUnique({
     where: { email: params.email },
   });
@@ -272,6 +309,22 @@ const updateMemberRole = async (
   });
   if (!member) throw new AppError(404, "Organization member not found");
 
+  if (actorRole === "ADMIN") {
+    if (
+      member.userId === actorUserId ||
+      member.role === "OWNER" ||
+      member.role === "ADMIN" ||
+      newRole === "OWNER" ||
+      newRole === "ADMIN"
+    ) {
+      throw new AppError(403, "ADMIN can manage only MANAGER and STAFF members");
+    }
+  }
+
+  if (actorRole !== "OWNER" && member.userId === actorUserId) {
+    throw new AppError(403, "Members cannot change their own organization role");
+  }
+
   if (newRole === "OWNER" && actorRole !== "OWNER") {
     throw new AppError(403, "Only an OWNER can promote another member to OWNER");
   }
@@ -287,12 +340,23 @@ const updateMemberRole = async (
     }
   }
 
-  const updated = await prisma.organizationMember.update({
-    where: { id: memberId },
-    data: { role: newRole },
-    include: {
-      user: { select: { id: true, name: true, email: true } },
-    },
+  const updated = await prisma.$transaction(async (tx) => {
+    if (newRole === "OWNER") {
+      if (member.userId === actorUserId) {
+        throw new AppError(400, "The current OWNER already owns this organization");
+      }
+      await tx.organizationMember.updateMany({
+        where: { organizationId, role: "OWNER" },
+        data: { role: "ADMIN" },
+      });
+    }
+    return tx.organizationMember.update({
+      where: { id: memberId },
+      data: { role: newRole },
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+      },
+    });
   });
 
   await logActivity({
@@ -317,6 +381,13 @@ const removeMember = async (
     where: { id: memberId, organizationId },
   });
   if (!member) throw new AppError(404, "Organization member not found");
+
+  if (
+    actorRole === "ADMIN" &&
+    (member.role === "OWNER" || member.role === "ADMIN" || member.userId === actorUserId)
+  ) {
+    throw new AppError(403, "ADMIN can remove only MANAGER and STAFF members");
+  }
 
   if (member.role === "OWNER") {
     if (actorRole !== "OWNER") {

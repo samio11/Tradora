@@ -6,7 +6,9 @@ import { analyticsService } from "./analytics.service";
 const dashboard = catchAsync(async (req: Request, res: Response) => {
   const data = await analyticsService.getDashboardData(
     req.organization!.id,
-    req.query as Record<string, unknown>
+    req.query as Record<string, unknown>,
+    req.memberRole!,
+    req.authUser!.id
   );
   sendResponse(res, {
     statusCode: 200,
@@ -18,7 +20,9 @@ const dashboard = catchAsync(async (req: Request, res: Response) => {
 const activities = catchAsync(async (req: Request, res: Response) => {
   const result = await analyticsService.listActivityLogs(
     req.organization!.id,
-    req.query as Record<string, unknown>
+    req.query as Record<string, unknown>,
+    req.memberRole!,
+    req.authUser!.id
   );
   sendResponse(res, {
     statusCode: 200,
@@ -32,6 +36,7 @@ const notifications = catchAsync(async (req: Request, res: Response) => {
   const result = await analyticsService.listNotifications(
     req.organization!.id,
     req.authUser!.id,
+    req.memberRole!,
     req.query as Record<string, unknown>
   );
   sendResponse(res, {
@@ -45,7 +50,9 @@ const notifications = catchAsync(async (req: Request, res: Response) => {
 const readNotification = catchAsync(async (req: Request, res: Response) => {
   const data = await analyticsService.markNotificationRead(
     req.organization!.id,
-    String(req.params.id)
+    req.authUser!.id,
+    String(req.params.id),
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -57,7 +64,8 @@ const readNotification = catchAsync(async (req: Request, res: Response) => {
 const readAllNotifications = catchAsync(async (req: Request, res: Response) => {
   const data = await analyticsService.markAllNotificationsRead(
     req.organization!.id,
-    req.authUser!.id
+    req.authUser!.id,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,

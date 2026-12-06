@@ -6,7 +6,9 @@ import { inventoryService } from "./inventory.service";
 const list = catchAsync(async (req: Request, res: Response) => {
   const result = await inventoryService.listInventory(
     req.organization!.id,
-    req.query as Record<string, unknown>
+    req.query as Record<string, unknown>,
+    req.authUser!.id,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -47,7 +49,9 @@ const transfer = catchAsync(async (req: Request, res: Response) => {
 const movements = catchAsync(async (req: Request, res: Response) => {
   const result = await inventoryService.listMovements(
     req.organization!.id,
-    req.query as Record<string, unknown>
+    req.query as Record<string, unknown>,
+    req.authUser!.id,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -58,7 +62,11 @@ const movements = catchAsync(async (req: Request, res: Response) => {
 });
 
 const alerts = catchAsync(async (req: Request, res: Response) => {
-  const items = await inventoryService.getLowStockAlerts(req.organization!.id);
+  const items = await inventoryService.getLowStockAlerts(
+    req.organization!.id,
+    req.authUser!.id,
+    req.memberRole!
+  );
   sendResponse(res, {
     statusCode: 200,
     message: "Low stock alerts fetched successfully",

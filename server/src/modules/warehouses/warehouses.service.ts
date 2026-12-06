@@ -1,19 +1,25 @@
-import { Prisma } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
 import prisma from "../../app/config/prisma";
 import { AppError } from "../../app/errors/AppError";
 import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
 import { invalidateOrgCache } from "../../integrations/redis/redis.service";
 import { logActivity } from "../../shared/helpers/activity.helper";
+import { assertOrganizationAssignee } from "../../shared/helpers/assignment.helper";
 
 const createWarehouse = async (
   organizationId: string,
   userId: string,
   payload: Record<string, unknown>
 ) => {
+  const assignedToId = await assertOrganizationAssignee(
+    organizationId,
+    payload.assignedToId as string | null | undefined
+  );
   const warehouse = await prisma.warehouse.create({
     data: {
       ...(payload as Prisma.WarehouseUncheckedCreateInput),
       organizationId,
+      assignedToId,
     },
   });
 
@@ -29,7 +35,12 @@ const createWarehouse = async (
   return warehouse;
 };
 
-const listWarehouses = async (organizationId: string, query: Record<string, unknown>) => {
+const listWarehouses = async (
+  organizationId: string,
+  query: Record<string, unknown>,
+  userId?: string,
+  role?: Role
+) => {
   const { page, limit, skip, sortBy, sortOrder, search } = parsePagination(
     query,
     ["createdAt", "updatedAt", "name", "code", "country"]
@@ -38,6 +49,7 @@ const listWarehouses = async (organizationId: string, query: Record<string, unkn
   const where: Prisma.WarehouseWhereInput = {
     organizationId,
     deletedAt: null,
+    ...(role === "STAFF" ? { assignedToId: userId } : {}),
     ...(typeof query.isActive === "string"
       ? { isActive: query.isActive === "true" }
       : {}),
@@ -82,9 +94,19 @@ const listWarehouses = async (organizationId: string, query: Record<string, unkn
   return { items, meta: buildPaginationMeta(page, limit, total) };
 };
 
-const getWarehouseById = async (organizationId: string, id: string) => {
+const getWarehouseById = async (
+  organizationId: string,
+  id: string,
+  userId?: string,
+  role?: Role
+) => {
   const warehouse = await prisma.warehouse.findFirst({
-    where: { id, organizationId, deletedAt: null },
+    where: {
+      id,
+      organizationId,
+      deletedAt: null,
+      ...(role === "STAFF" ? { assignedToId: userId } : {}),
+    },
     include: {
       inventories: {
         include: {
@@ -105,6 +127,15 @@ const getWarehouseById = async (organizationId: string, id: string) => {
   });
 
   if (!warehouse) throw new AppError(404, "Warehouse not found");
+  if (role === "STAFF") {
+    return {
+      ...warehouse,
+      inventories: warehouse.inventories.map(({ product, ...inventory }) => {
+        const { costPrice, ...visibleProduct } = product;
+        return { ...inventory, product: visibleProduct };
+      }),
+    };
+  }
   return warehouse;
 };
 
@@ -112,8 +143,16 @@ const updateWarehouse = async (
   organizationId: string,
   userId: string,
   id: string,
-  payload: Record<string, unknown>
+  payload: Record<string, unknown>,
+  _role?: Role
 ) => {
+  const assignedToId =
+    payload.assignedToId !== undefined
+      ? await assertOrganizationAssignee(
+          organizationId,
+          payload.assignedToId as string | null
+        )
+      : undefined;
   const existing = await prisma.warehouse.findFirst({
     where: { id, organizationId, deletedAt: null },
   });
@@ -121,7 +160,10 @@ const updateWarehouse = async (
 
   const updated = await prisma.warehouse.update({
     where: { id },
-    data: payload as Prisma.WarehouseUncheckedUpdateInput,
+    data: {
+      ...(payload as Prisma.WarehouseUncheckedUpdateInput),
+      ...(payload.assignedToId !== undefined ? { assignedToId } : {}),
+    },
   });
 
   await logActivity({

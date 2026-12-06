@@ -1,4 +1,4 @@
-import { Role } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
 import Decimal from "decimal.js";
 import prisma from "../../app/config/prisma";
 import { ROLE_PERMISSIONS } from "../../shared/constants/rbac";
@@ -70,6 +70,7 @@ export const runControlledDatabaseTools = async (
   organizationId: string,
   currency: string,
   memberRole: Role,
+  userId: string,
   intents: QueryIntent[]
 ): Promise<DBToolResult[]> => {
   const permissions = ROLE_PERMISSIONS[memberRole];
@@ -80,6 +81,35 @@ export const runControlledDatabaseTools = async (
 
   for (const intent of intents) {
     if (intent === "LOW_STOCK" && permissions.has("inventory:read")) {
+      if (memberRole === "STAFF") {
+        const assignedInventory = await prisma.inventory.findMany({
+          where: {
+            organizationId,
+            warehouse: { assignedToId: userId, deletedAt: null },
+            product: { deletedAt: null },
+          },
+          select: {
+            quantity: true,
+            product: { select: { name: true, sku: true, unit: true, minStockLevel: true } },
+            warehouse: { select: { name: true } },
+          },
+        });
+        const items = assignedInventory
+          .filter((entry) => entry.quantity <= entry.product.minStockLevel)
+          .map((entry) => ({
+            product: entry.product.name,
+            sku: entry.product.sku,
+            warehouse: entry.warehouse.name,
+            quantity: entry.quantity,
+            minimum: entry.product.minStockLevel,
+            unit: entry.product.unit,
+          }));
+        results.push({
+          toolName: "Assigned Warehouse Low Stock",
+          summary: { count: items.length, items },
+        });
+        continue;
+      }
       const suggestions = await procurementService.getReorderSuggestions(organizationId);
       results.push({
         toolName: "Low Stock & Reorder Suggestions",
@@ -92,6 +122,18 @@ export const runControlledDatabaseTools = async (
     }
 
     if (intent === "SUPPLIERS" && permissions.has("supplier:read")) {
+      if (memberRole === "STAFF") {
+        const assignedOrders = await prisma.purchaseOrder.findMany({
+          where: { organizationId, assignedToId: userId, deletedAt: null },
+          distinct: ["supplierId"],
+          select: { supplier: { select: { name: true, company: true, email: true, phone: true } } },
+        });
+        results.push({
+          toolName: "Suppliers on Assigned Purchase Orders",
+          summary: assignedOrders.map((order) => order.supplier),
+        });
+        continue;
+      }
       const perf = await procurementService.getSupplierPerformance(organizationId);
       results.push({
         toolName: "Supplier Purchasing Performance",
@@ -100,23 +142,26 @@ export const runControlledDatabaseTools = async (
     }
 
     if (intent === "PURCHASE_ORDERS" && permissions.has("order:read")) {
+      const assignedScope = memberRole === "STAFF" ? { assignedToId: userId } : {};
       const [pendingCount, byStatus, recentPending] = await Promise.all([
         prisma.purchaseOrder.count({
           where: {
             organizationId,
             deletedAt: null,
+            ...assignedScope,
             status: { in: ["PENDING", "APPROVED", "ORDERED", "PARTIALLY_RECEIVED"] },
           },
         }),
         prisma.purchaseOrder.groupBy({
           by: ["status"],
-          where: { organizationId, deletedAt: null },
+          where: { organizationId, deletedAt: null, ...assignedScope },
           _count: { id: true },
         }),
         prisma.purchaseOrder.findMany({
           where: {
             organizationId,
             deletedAt: null,
+            ...assignedScope,
             status: { in: ["PENDING", "APPROVED", "ORDERED", "PARTIALLY_RECEIVED"] },
           },
           orderBy: { orderDate: "desc" },
@@ -124,7 +169,7 @@ export const runControlledDatabaseTools = async (
           select: {
             orderNumber: true,
             status: true,
-            grandTotal: true,
+            ...(memberRole === "STAFF" ? {} : { grandTotal: true }),
             expectedDate: true,
             supplier: { select: { name: true } },
           },
@@ -143,50 +188,49 @@ export const runControlledDatabaseTools = async (
     }
 
     if (intent === "SALES" && permissions.has("order:read")) {
-      const [thisMonthOrders, lastMonthOrders] = await Promise.all([
-        prisma.salesOrder.findMany({
-          where: {
-            organizationId,
-            deletedAt: null,
-            status: { not: "CANCELLED" },
-            orderDate: { gte: startOfThisMonth },
+      if (permissions.has("analytics:financial")) {
+        const [thisMonthOrders, lastMonthOrders] = await Promise.all([
+          prisma.salesOrder.findMany({
+            where: {
+              organizationId,
+              deletedAt: null,
+              status: { not: "CANCELLED" },
+              orderDate: { gte: startOfThisMonth },
+            },
+            select: { grandTotal: true },
+          }),
+          prisma.salesOrder.findMany({
+            where: {
+              organizationId,
+              deletedAt: null,
+              status: { not: "CANCELLED" },
+              orderDate: { gte: startOfLastMonth, lt: startOfThisMonth },
+            },
+            select: { grandTotal: true },
+          }),
+        ]);
+        const sum = (orders: Array<{ grandTotal: Prisma.Decimal }>) =>
+          orders.reduce((acc, order) => acc.plus(order.grandTotal.toString()), new Decimal(0));
+        results.push({
+          toolName: "Sales Comparison (This Month vs Last Month)",
+          summary: {
+            currency,
+            thisMonth: { orderCount: thisMonthOrders.length, totalSales: toFixedMoney(sum(thisMonthOrders)) },
+            lastMonth: { orderCount: lastMonthOrders.length, totalSales: toFixedMoney(sum(lastMonthOrders)) },
           },
-          select: { grandTotal: true },
-        }),
-        prisma.salesOrder.findMany({
-          where: {
-            organizationId,
-            deletedAt: null,
-            status: { not: "CANCELLED" },
-            orderDate: { gte: startOfLastMonth, lt: startOfThisMonth },
-          },
-          select: { grandTotal: true },
-        }),
-      ]);
-
-      const thisMonthTotal = thisMonthOrders.reduce(
-        (acc, o) => acc.plus(o.grandTotal.toString()),
-        new Decimal(0)
-      );
-      const lastMonthTotal = lastMonthOrders.reduce(
-        (acc, o) => acc.plus(o.grandTotal.toString()),
-        new Decimal(0)
-      );
-
-      results.push({
-        toolName: "Sales Comparison (This Month vs Last Month)",
-        summary: {
-          currency,
-          thisMonth: {
-            orderCount: thisMonthOrders.length,
-            totalSales: toFixedMoney(thisMonthTotal),
-          },
-          lastMonth: {
-            orderCount: lastMonthOrders.length,
-            totalSales: toFixedMoney(lastMonthTotal),
-          },
-        },
-      });
+        });
+      } else {
+        const assignedScope = memberRole === "STAFF" ? { assignedToId: userId } : {};
+        const orders = await prisma.salesOrder.groupBy({
+          by: ["status"],
+          where: { organizationId, deletedAt: null, ...assignedScope },
+          _count: { id: true },
+        });
+        results.push({
+          toolName: "Operational Sales Order Status",
+          summary: { statuses: orders.map((order) => ({ status: order.status, count: order._count.id })) },
+        });
+      }
     }
 
     if (intent === "EXPENSES" && permissions.has("transaction:read")) {
@@ -226,13 +270,18 @@ export const runControlledDatabaseTools = async (
       });
     }
 
-    if (intent === "TOP_PRODUCTS" && permissions.has("analytics:read")) {
+    if (intent === "TOP_PRODUCTS" && permissions.has("analytics:operational")) {
       const grouped = await prisma.salesOrderItem.groupBy({
         by: ["productId"],
         where: {
-          salesOrder: { organizationId, deletedAt: null, status: { not: "CANCELLED" } },
+          salesOrder: {
+            organizationId,
+            deletedAt: null,
+            status: { not: "CANCELLED" },
+            ...(memberRole === "STAFF" ? { assignedToId: userId } : {}),
+          },
         },
-        _sum: { quantity: true, totalPrice: true },
+        _sum: { quantity: true },
         orderBy: { _sum: { quantity: "desc" } },
         take: 10,
       });
@@ -253,23 +302,49 @@ export const runControlledDatabaseTools = async (
           name: map.get(g.productId)?.name ?? "Unknown",
           sku: map.get(g.productId)?.sku ?? "",
           unitsSold: g._sum.quantity ?? 0,
-          revenue: toFixedMoney(g._sum.totalPrice ?? 0),
         })),
       });
     }
 
     if (intent === "WAREHOUSES" && permissions.has("inventory:read")) {
-      const valuation = await inventoryService.getInventoryValuation(organizationId);
-      results.push({
-        toolName: "Warehouse Inventory Overview",
-        summary: { currency, ...valuation },
-      });
+      if (permissions.has("inventory:value")) {
+        const valuation = await inventoryService.getInventoryValuation(organizationId);
+        results.push({
+          toolName: "Warehouse Inventory Overview",
+          summary: { currency, ...valuation },
+        });
+      } else if (memberRole === "STAFF") {
+        const inventory = await prisma.inventory.findMany({
+          where: {
+            organizationId,
+            warehouse: { assignedToId: userId, deletedAt: null },
+            product: { deletedAt: null },
+          },
+          select: { quantity: true, warehouse: { select: { name: true } } },
+        });
+        const unitsByWarehouse = new Map<string, number>();
+        for (const item of inventory) {
+          unitsByWarehouse.set(
+            item.warehouse.name,
+            (unitsByWarehouse.get(item.warehouse.name) ?? 0) + item.quantity
+          );
+        }
+        results.push({
+          toolName: "Assigned Warehouse Stock",
+          summary: Array.from(unitsByWarehouse, ([warehouse, units]) => ({ warehouse, units })),
+        });
+      }
     }
 
     if (intent === "SHIPMENTS" && permissions.has("shipment:read")) {
+      const assignedScope =
+        memberRole === "STAFF"
+          ? { OR: [{ assignedToId: userId }, { salesOrder: { assignedToId: userId } }] }
+          : {};
       const delayed = await prisma.shipment.findMany({
         where: {
           organizationId,
+          ...assignedScope,
           estimatedDeliveryDate: { lt: now },
           status: { notIn: ["DELIVERED", "RETURNED"] },
         },
@@ -283,6 +358,7 @@ export const runControlledDatabaseTools = async (
       const activeCount = await prisma.shipment.count({
         where: {
           organizationId,
+          ...assignedScope,
           status: { in: ["PENDING", "PREPARING", "IN_TRANSIT", "OUT_FOR_DELIVERY"] },
         },
       });
@@ -295,7 +371,7 @@ export const runControlledDatabaseTools = async (
           delayedShipments: delayed.map((d) => ({
             shipmentNumber: d.shipmentNumber,
             carrier: d.carrier,
-            trackingNumber: d.trackingNumber,
+            ...(memberRole === "STAFF" ? {} : { trackingNumber: d.trackingNumber }),
             status: d.status,
             estimatedDeliveryDate: d.estimatedDeliveryDate,
             orderNumber: d.salesOrder.orderNumber,
@@ -305,7 +381,7 @@ export const runControlledDatabaseTools = async (
       });
     }
 
-    if (intent === "PERFORMANCE_SUMMARY" && permissions.has("analytics:read")) {
+    if (intent === "PERFORMANCE_SUMMARY" && permissions.has("analytics:financial")) {
       const [
         productsCount,
         suppliersCount,

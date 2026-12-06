@@ -1,4 +1,4 @@
-import { EntityStatus, Prisma } from "@prisma/client";
+import { EntityStatus, Prisma, Role } from "@prisma/client";
 import prisma from "../../app/config/prisma";
 import { AppError } from "../../app/errors/AppError";
 import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
@@ -62,7 +62,11 @@ const createProduct = async (
   return product;
 };
 
-const listProducts = async (organizationId: string, query: Record<string, unknown>) => {
+const listProducts = async (
+  organizationId: string,
+  query: Record<string, unknown>,
+  role?: Role
+) => {
   const { page, limit, skip, sortBy, sortOrder, search } = parsePagination(
     query,
     ["createdAt", "updatedAt", "name", "sku", "sellingPrice", "costPrice"]
@@ -121,11 +125,15 @@ const listProducts = async (organizationId: string, query: Record<string, unknow
 
   const filtered =
     query.lowStock === "true" ? enriched.filter((item) => item.isLowStock) : enriched;
+  const visible =
+    role === "STAFF"
+      ? filtered.map(({ costPrice, ...product }) => product)
+      : filtered;
 
-  return { items: filtered, meta: buildPaginationMeta(page, limit, total) };
+  return { items: visible, meta: buildPaginationMeta(page, limit, total) };
 };
 
-const getProductById = async (organizationId: string, id: string) => {
+const getProductById = async (organizationId: string, id: string, role?: Role) => {
   const product = await prisma.product.findFirst({
     where: { id, organizationId, deletedAt: null },
     include: {
@@ -143,12 +151,17 @@ const getProductById = async (organizationId: string, id: string) => {
   const totalStock = product.inventories.reduce((acc, inv) => acc + inv.quantity, 0);
   const totalReserved = product.inventories.reduce((acc, inv) => acc + inv.reservedQuantity, 0);
 
-  return {
+  const result = {
     ...product,
     totalStock,
     availableStock: totalStock - totalReserved,
     isLowStock: totalStock <= product.minStockLevel,
   };
+  if (role === "STAFF") {
+    const { costPrice, ...visibleProduct } = result;
+    return visibleProduct;
+  }
+  return result;
 };
 
 const updateProduct = async (
@@ -156,8 +169,15 @@ const updateProduct = async (
   userId: string,
   id: string,
   payload: Record<string, unknown>,
-  files?: Express.Multer.File[]
+  files?: Express.Multer.File[],
+  role?: Role
 ) => {
+  if (
+    role === "MANAGER" &&
+    (payload.costPrice !== undefined || payload.sellingPrice !== undefined)
+  ) {
+    throw new AppError(403, "Managers cannot change product pricing");
+  }
   const existing = await prisma.product.findFirst({
     where: { id, organizationId, deletedAt: null },
   });

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   authenticate,
+  requireAnyPermission,
   requireOrg,
   requirePermission,
 } from "../../app/middlewares/auth.middleware";
@@ -25,13 +26,13 @@ router.get("/", requirePermission("order:read"), purchaseOrdersController.list);
 router.get("/:id", requirePermission("order:read"), purchaseOrdersController.getOne);
 router.patch(
   "/:id",
-  requirePermission("order:approve"),
+  requireAnyPermission("order:write", "order:update_assigned"),
   validateRequest(updatePurchaseOrderSchema),
   purchaseOrdersController.update
 );
 router.post(
   "/:id/receive",
-  requirePermission("inventory:adjust"),
+  requirePermission("order:receive"),
   validateRequest(receivePurchaseOrderSchema),
   purchaseOrdersController.receive
 );

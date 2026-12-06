@@ -1,45 +1,33 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { userInfo } from "./services/Auth/auth.service";
 
-export type TRole = keyof typeof roleBasedRoutes;
-const authRoutes = ["/login", "/register"];
-const roleBasedRoutes = {
-  user: [/^\/customer/],
-  admin: [/^\/admin/],
-};
+const AUTH_PAGES = ["/login", "/register", "/forgot-password", "/reset-password"];
 
-// This function can be marked `async` if using `await` inside
-export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl || null;
-  const userData = await userInfo();
-  if (!userData) {
-    if (authRoutes.includes(pathname)) {
-      return NextResponse.next();
-    } else {
-      return NextResponse.redirect(
-        new URL(`/login?redirectPath=${pathname}`, request.url)
-      );
-    }
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const hasSessionCookie =
+    Boolean(request.cookies.get("better-auth.session_token")?.value) ||
+    Boolean(request.cookies.get("__Secure-better-auth.session_token")?.value);
+
+  if (pathname.startsWith("/dashboard") && !hasSessionCookie) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("redirectPath", pathname);
+    return NextResponse.redirect(loginUrl);
   }
-  if (userData?.role && roleBasedRoutes[userData?.role as TRole]) {
-    const routes = roleBasedRoutes[userData?.role as TRole];
-    if (routes?.some((x) => pathname.match(x))) {
-      return NextResponse.next();
-    } else {
-      return NextResponse.redirect(new URL("/", request.url));
-    }
+
+  if (AUTH_PAGES.includes(pathname) && hasSessionCookie) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
+
+  return NextResponse.next();
 }
 
-// See "Matching Paths" below to learn more
 export const config = {
   matcher: [
-    "/product",
-    "/cart",
-    "/customer",
-    "/customer/:page",
-    "/admin",
-    "/admin/:page",
+    "/dashboard/:path*",
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
   ],
 };

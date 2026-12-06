@@ -1,4 +1,4 @@
-import { Currency, PaymentMethod, Prisma, PurchaseOrderStatus } from "@prisma/client";
+import { Currency, PaymentMethod, Prisma, PurchaseOrderStatus, Role } from "@prisma/client";
 import prisma from "../../app/config/prisma";
 import { AppError } from "../../app/errors/AppError";
 import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
@@ -7,6 +7,8 @@ import { logActivity } from "../../shared/helpers/activity.helper";
 import { calculateOrderTotals, mulMoney, toPrismaDecimal } from "../../shared/helpers/decimal.helper";
 import { createNotification } from "../../shared/helpers/notification.helper";
 import { generateOrderNumber } from "../../shared/helpers/sanitize.helper";
+import { assertOrganizationAssignee } from "../../shared/helpers/assignment.helper";
+import { ROLE_PERMISSIONS } from "../../shared/constants/rbac";
 import { applyStockDeltaTx } from "../inventory/inventory.service";
 
 const createPurchaseOrder = async (
@@ -17,11 +19,12 @@ const createPurchaseOrder = async (
   payload: {
     supplierId: string;
     warehouseId: string;
-    status?: "DRAFT" | "PENDING" | "APPROVED" | "ORDERED";
+    status?: "DRAFT" | "PENDING";
     taxRate?: number;
     shippingCost?: number;
     expectedDate?: string | null;
     notes?: string;
+    assignedToId?: string | null;
     items: Array<{ productId: string; quantity: number; unitPrice: number }>;
   }
 ) => {
@@ -46,6 +49,7 @@ const createPurchaseOrder = async (
   if (products.length !== new Set(payload.items.map((i) => i.productId)).size) {
     throw new AppError(404, "One or more products were not found in organization");
   }
+  const assignedToId = await assertOrganizationAssignee(organizationId, payload.assignedToId);
 
   const totals = calculateOrderTotals({
     items: payload.items,
@@ -72,6 +76,7 @@ const createPurchaseOrder = async (
         expectedDate: payload.expectedDate ? new Date(payload.expectedDate) : null,
         notes: payload.notes ?? null,
         createdById: userId,
+        assignedToId,
         items: {
           create: payload.items.map((item, idx) => ({
             productId: item.productId,
@@ -109,7 +114,12 @@ const createPurchaseOrder = async (
   return order;
 };
 
-const listPurchaseOrders = async (organizationId: string, query: Record<string, unknown>) => {
+const listPurchaseOrders = async (
+  organizationId: string,
+  query: Record<string, unknown>,
+  userId?: string,
+  role?: Role
+) => {
   const { page, limit, skip, sortBy, sortOrder, search } = parsePagination(
     query,
     ["createdAt", "orderDate", "grandTotal", "status"]
@@ -118,6 +128,7 @@ const listPurchaseOrders = async (organizationId: string, query: Record<string, 
   const where: Prisma.PurchaseOrderWhereInput = {
     organizationId,
     deletedAt: null,
+    ...(role === "STAFF" ? { assignedToId: userId } : {}),
     ...(typeof query.status === "string" && query.status
       ? { status: query.status as PurchaseOrderStatus }
       : {}),
@@ -152,12 +163,26 @@ const listPurchaseOrders = async (organizationId: string, query: Record<string, 
     prisma.purchaseOrder.count({ where }),
   ]);
 
-  return { items, meta: buildPaginationMeta(page, limit, total) };
+  const visibleItems =
+    role === "STAFF"
+      ? items.map(({ subtotal, taxRate, taxAmount, shippingCost, grandTotal, ...item }) => item)
+      : items;
+  return { items: visibleItems, meta: buildPaginationMeta(page, limit, total) };
 };
 
-const getPurchaseOrderById = async (organizationId: string, id: string) => {
+const getPurchaseOrderById = async (
+  organizationId: string,
+  id: string,
+  userId?: string,
+  role?: Role
+) => {
   const order = await prisma.purchaseOrder.findFirst({
-    where: { id, organizationId, deletedAt: null },
+    where: {
+      id,
+      organizationId,
+      deletedAt: null,
+      ...(role === "STAFF" ? { assignedToId: userId } : {}),
+    },
     include: {
       organization: {
         select: {
@@ -182,12 +207,40 @@ const getPurchaseOrderById = async (organizationId: string, id: string) => {
           product: { select: { id: true, name: true, sku: true, unit: true } },
         },
       },
-      transactions: true,
+      ...(role === "OWNER" || role === "ADMIN" ? { transactions: true } : {}),
     },
   });
 
   if (!order) throw new AppError(404, "Purchase order not found");
-  return order;
+  if (role === "OWNER" || role === "ADMIN") return order;
+  const {
+    subtotal,
+    taxRate,
+    taxAmount,
+    shippingCost,
+    grandTotal,
+    supplier,
+    transactions,
+    ...visibleOrder
+  } = order;
+  const visibleSupplier = {
+    id: supplier.id,
+    name: supplier.name,
+    company: supplier.company,
+    email: supplier.email,
+    phone: supplier.phone,
+    country: supplier.country,
+    address: supplier.address,
+    contactPerson: supplier.contactPerson,
+  };
+  if (role === "MANAGER") {
+    return { ...visibleOrder, supplier: visibleSupplier };
+  }
+  return {
+    ...visibleOrder,
+    supplier: visibleSupplier,
+    items: order.items.map(({ unitPrice, totalPrice, ...item }) => item),
+  };
 };
 
 const updatePurchaseOrder = async (
@@ -198,8 +251,26 @@ const updatePurchaseOrder = async (
     status?: "DRAFT" | "PENDING" | "APPROVED" | "ORDERED" | "CANCELLED";
     expectedDate?: string | null;
     notes?: string | null;
-  }
+    assignedToId?: string | null;
+  },
+  memberRole: Role
 ) => {
+  if (memberRole === "STAFF") {
+    throw new AppError(403, "STAFF may update assigned receiving quantities through the receive action only");
+  }
+  if (payload.status === "CANCELLED" && !ROLE_PERMISSIONS[memberRole].has("order:delete")) {
+    throw new AppError(403, "Purchase order cancellation permission is required");
+  }
+  if (
+    (payload.status === "APPROVED" || payload.status === "ORDERED") &&
+    !ROLE_PERMISSIONS[memberRole].has("order:approve")
+  ) {
+    throw new AppError(403, "Purchase order approval permission is required");
+  }
+  const assignedToId =
+    payload.assignedToId !== undefined
+      ? await assertOrganizationAssignee(organizationId, payload.assignedToId)
+      : undefined;
   const existing = await prisma.purchaseOrder.findFirst({
     where: { id, organizationId, deletedAt: null },
   });
@@ -219,6 +290,7 @@ const updatePurchaseOrder = async (
         ? { expectedDate: payload.expectedDate ? new Date(payload.expectedDate) : null }
         : {}),
       ...(payload.notes !== undefined ? { notes: payload.notes } : {}),
+      ...(payload.assignedToId !== undefined ? { assignedToId } : {}),
     },
     include: {
       supplier: { select: { id: true, name: true } },
@@ -242,6 +314,7 @@ const updatePurchaseOrder = async (
 const receivePurchaseOrder = async (params: {
   organizationId: string;
   userId: string;
+  memberRole: Role;
   id: string;
   items: Array<{ itemId: string; quantityReceived: number }>;
   recordExpense?: boolean;
@@ -249,11 +322,19 @@ const receivePurchaseOrder = async (params: {
   notes?: string;
 }) => {
   const order = await prisma.purchaseOrder.findFirst({
-    where: { id: params.id, organizationId: params.organizationId, deletedAt: null },
+    where: {
+      id: params.id,
+      organizationId: params.organizationId,
+      deletedAt: null,
+      ...(params.memberRole === "STAFF" ? { assignedToId: params.userId } : {}),
+    },
     include: { items: true },
   });
 
   if (!order) throw new AppError(404, "Purchase order not found");
+  if (params.recordExpense && !ROLE_PERMISSIONS[params.memberRole].has("transaction:write")) {
+    throw new AppError(403, "You cannot create a financial expense while receiving stock");
+  }
   if (order.status === "CANCELLED" || order.status === "RECEIVED") {
     throw new AppError(400, `Cannot receive items for a ${order.status} purchase order`);
   }
@@ -322,7 +403,7 @@ const receivePurchaseOrder = async (params: {
       },
     });
 
-    if (params.recordExpense) {
+  if (params.recordExpense) {
       await tx.transaction.create({
         data: {
           organizationId: params.organizationId,
@@ -363,6 +444,21 @@ const receivePurchaseOrder = async (params: {
   });
 
   await invalidateOrgCache(params.organizationId, ["analytics", "inventory"]);
+  if (params.memberRole === "STAFF") {
+    const {
+      subtotal,
+      taxRate,
+      taxAmount,
+      shippingCost,
+      grandTotal,
+      items,
+      ...visibleOrder
+    } = updatedOrder;
+    return {
+      ...visibleOrder,
+      items: items.map(({ unitPrice, totalPrice, ...item }) => item),
+    };
+  }
   return updatedOrder;
 };
 

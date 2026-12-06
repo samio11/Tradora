@@ -1,121 +1,173 @@
 "use client";
 
-import { AlertCircleIcon, ImageUpIcon, XIcon } from "lucide-react";
+import { ChangeEvent, DragEvent, useEffect, useId, useRef, useState } from "react";
+import { AlertCircle, ImagePlus, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-import { useFileUpload } from "@/hooks/use-file-upload";
-import { useEffect } from "react";
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
-export default function SIngleImageUploader({ onChange }: any) {
-  const maxSizeMB = 5;
-  const maxSize = maxSizeMB * 1024 * 1024; // 5MB default
+interface SingleImageUploaderProps {
+  onChange: (file: File | null) => void;
+  value?: string | null;
+  label?: string;
+  resetKey?: string | number;
+}
 
-  const [
-    { files, isDragging, errors },
-    {
-      handleDragEnter,
-      handleDragLeave,
-      handleDragOver,
-      handleDrop,
-      openFileDialog,
-      removeFile,
-      getInputProps,
-    },
-  ] = useFileUpload({
-    accept: "image/*",
-    maxSize,
-  });
-
-  const previewUrl = files[0]?.preview || null;
+export default function SIngleImageUploader({
+  onChange,
+  value,
+  label = "Profile image",
+  resetKey,
+}: SingleImageUploaderProps) {
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [objectUrl, setObjectUrl] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (files.length) {
-      onChange(files[0].file);
-    } else {
-      onChange(null);
+    if (!selectedFile) {
+      setObjectUrl(null);
+      return;
     }
-  }, [files]);
+
+    const url = URL.createObjectURL(selectedFile);
+    setObjectUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selectedFile]);
+
+  const previewUrl = objectUrl || value || null;
+
+  useEffect(() => {
+    setPreviewFailed(false);
+  }, [previewUrl]);
+
+  useEffect(() => {
+    setSelectedFile(null);
+    setError(null);
+  }, [resetKey]);
+
+  const addFile = (file?: File) => {
+    if (!file) return;
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+      setError("Choose a JPEG, PNG, WebP, or GIF image.");
+      return;
+    }
+    if (file.size > MAX_SIZE_BYTES) {
+      setError("Image must be 5 MB or smaller.");
+      return;
+    }
+
+    setError(null);
+    setSelectedFile(file);
+    onChange(file);
+  };
+
+  const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    addFile(event.currentTarget.files?.[0]);
+    event.currentTarget.value = "";
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+    addFile(event.dataTransfer.files?.[0]);
+  };
+
+  const discardSelection = () => {
+    setSelectedFile(null);
+    setError(null);
+    onChange(null);
+  };
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="relative">
-        {/* Drop area */}
-        <div
-          role="button"
-          onClick={openFileDialog}
-          onDragEnter={handleDragEnter}
-          onDragLeave={handleDragLeave}
-          onDragOver={handleDragOver}
-          onDrop={handleDrop}
-          data-dragging={isDragging || undefined}
-          className="border-input hover:bg-accent/50 data-[dragging=true]:bg-accent/50 has-[input:focus]:border-ring has-[input:focus]:ring-ring/50 relative flex min-h-52 flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed p-4 transition-colors has-disabled:pointer-events-none has-disabled:opacity-50 has-[img]:border-none has-[input:focus]:ring-[3px]"
-        >
-          <input
-            {...getInputProps()}
-            className="sr-only"
-            aria-label="Upload file"
-          />
-          {previewUrl ? (
-            <div className="absolute inset-0">
+    <div className="space-y-3">
+      <div
+        onDragEnter={(event) => {
+          event.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragOver={(event) => event.preventDefault()}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+            setIsDragging(false);
+          }
+        }}
+        onDrop={handleDrop}
+        className={`relative overflow-hidden rounded-2xl border border-dashed transition-colors ${
+          isDragging
+            ? "border-primary bg-primary/5"
+            : "border-border/80 bg-muted/20 hover:border-primary/40"
+        }`}
+      >
+        <input
+          ref={inputRef}
+          id={inputId}
+          type="file"
+          accept={ACCEPTED_IMAGE_TYPES.join(",")}
+          onChange={handleInputChange}
+          className="sr-only"
+          aria-label={`Choose ${label.toLowerCase()}`}
+        />
+
+        <div className="flex flex-col items-center gap-3 p-4 sm:flex-row sm:items-center">
+          <div className="relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
+            {previewUrl && !previewFailed ? (
               <img
                 src={previewUrl}
-                alt={files[0]?.file?.name || "Uploaded image"}
-                className="size-full object-cover"
+                alt={selectedFile?.name || label}
+                className="h-full w-full object-cover"
+                onError={() => setPreviewFailed(true)}
               />
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center px-4 py-3 text-center">
-              <div
-                className="bg-background mb-2 flex size-11 shrink-0 items-center justify-center rounded-full border"
-                aria-hidden="true"
-              >
-                <ImageUpIcon className="size-4 opacity-60" />
-              </div>
-              <p className="mb-1.5 text-sm font-medium">
-                Drop your image here or click to browse
-              </p>
-              <p className="text-muted-foreground text-xs">
-                Max size: {maxSizeMB}MB
-              </p>
-            </div>
-          )}
-        </div>
-        {previewUrl && (
-          <div className="absolute top-4 right-4">
-            <button
-              type="button"
-              className="focus-visible:border-ring focus-visible:ring-ring/50 z-50 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-[color,box-shadow] outline-none hover:bg-black/80 focus-visible:ring-[3px]"
-              onClick={() => removeFile(files[0]?.id)}
-              aria-label="Remove image"
-            >
-              <XIcon className="size-4" aria-hidden="true" />
-            </button>
+            ) : (
+              <ImagePlus className="h-7 w-7 text-primary/70" aria-hidden="true" />
+            )}
           </div>
-        )}
+
+          <div className="min-w-0 flex-1 text-center sm:text-left">
+            <p className="text-sm font-semibold">{selectedFile ? "Image ready" : label}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              {selectedFile
+                ? `${selectedFile.name} · ${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB`
+                : "Drag and drop an image here, or browse your device."}
+            </p>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              JPEG, PNG, WebP or GIF · Up to 5 MB
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <Button asChild type="button" size="sm" variant="outline" className="cursor-pointer">
+              <label htmlFor={inputId}>
+                <ImagePlus className="h-3.5 w-3.5" />
+                {previewUrl ? "Change" : "Browse"}
+              </label>
+            </Button>
+            {selectedFile && (
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                onClick={discardSelection}
+                aria-label="Discard selected image"
+                title="Discard selected image"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
 
-      {errors.length > 0 && (
-        <div
-          className="text-destructive flex items-center gap-1 text-xs"
-          role="alert"
-        >
-          <AlertCircleIcon className="size-3 shrink-0" />
-          <span>{errors[0]}</span>
-        </div>
+      {error && (
+        <p role="alert" className="flex items-center gap-1.5 text-xs text-destructive">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+          {error}
+        </p>
       )}
-
-      <p
-        aria-live="polite"
-        role="region"
-        className="text-muted-foreground mt-2 text-center text-xs"
-      >
-        Single image uploader w/ max size ∙{" "}
-        <a
-          href="https://github.com/origin-space/originui/tree/main/docs/use-file-upload.md"
-          className="hover:text-foreground underline"
-        >
-          API
-        </a>
-      </p>
     </div>
   );
 }

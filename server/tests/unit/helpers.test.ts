@@ -47,7 +47,10 @@ describe("RBAC Permission Matrix", () => {
     expect(ROLE_PERMISSIONS.MANAGER.has("order:approve")).toBe(true);
     expect(ROLE_PERMISSIONS.STAFF.has("supplier:delete")).toBe(false);
     expect(ROLE_PERMISSIONS.STAFF.has("org:manage_members")).toBe(false);
-    expect(ROLE_PERMISSIONS.STAFF.has("ai:chat")).toBe(true);
+    expect(ROLE_PERMISSIONS.OWNER.has("ai:chat")).toBe(true);
+    expect(ROLE_PERMISSIONS.ADMIN.has("ai:chat")).toBe(false);
+    expect(ROLE_PERMISSIONS.MANAGER.has("ai:chat")).toBe(true);
+    expect(ROLE_PERMISSIONS.STAFF.has("ai:chat")).toBe(false);
   });
 });
 

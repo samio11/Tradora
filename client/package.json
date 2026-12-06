@@ -1,11 +1,14 @@
 {
-  "name": "cartify_client",
+  "name": "tradora-client",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
@@ -17,36 +20,40 @@
     "@radix-ui/react-separator": "^1.1.7",
     "@radix-ui/react-slot": "^1.2.3",
     "@radix-ui/react-tooltip": "^1.2.8",
-    "@types/leaflet": "^1.9.20",
-    "chart.js": "^4.5.0",
+    "@reduxjs/toolkit": "^2.8.2",
+    "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
     "framer-motion": "^12.23.12",
-    "jwt-decode": "^4.0.0",
-    "leaflet": "^1.9.4",
-    "lottie-react": "^2.4.1",
     "lucide-react": "^0.543.0",
     "next": "15.5.2",
+    "next-intl": "^4.3.4",
     "next-themes": "^0.4.6",
     "radix-ui": "^1.4.3",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hook-form": "^7.62.0",
-    "react-leaflet": "^5.0.0",
+    "react-markdown": "^10.1.0",
+    "react-redux": "^9.2.0",
     "recharts": "^3.2.0",
+    "remark-gfm": "^4.0.1",
     "sonner": "^2.0.7",
-    "sweetalert2": "^11.23.0",
-    "swiper": "^11.2.10",
     "tailwind-merge": "^3.3.1",
     "zod": "^4.1.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^4.5.2",
+    "jsdom": "^26.1.0",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.8",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.1.3"
   }
 }

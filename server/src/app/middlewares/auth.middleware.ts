@@ -143,3 +143,22 @@ export const requirePermission = (permission: Permission) => {
     next();
   };
 };
+
+export const requireAnyPermission = (...permissions: Permission[]) => {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.memberRole) {
+      return next(new AppError(403, "Organization membership role is missing"));
+    }
+
+    const allowed = permissions.some((permission) =>
+      ROLE_PERMISSIONS[req.memberRole!]?.has(permission)
+    );
+    if (!allowed) {
+      return next(
+        new AppError(403, `Insufficient permissions. Required one of: ${permissions.join(", ")}`)
+      );
+    }
+
+    next();
+  };
+};

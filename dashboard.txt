@@ -1,0 +1,1091 @@
+# 6.3 ROLE-BASED ACCESS CONTROL (RBAC)
+
+Implement a comprehensive Role-Based Access Control (RBAC) system with four organization-level roles:
+
+1. OWNER
+2. ADMIN
+3. MANAGER
+4. STAFF
+
+Each organization member must have exactly one primary role within that organization. A user's role determines which modules, dashboard information, records, and actions they can access.
+
+The system must enforce permissions at both levels:
+
+- **Backend:** Every API request must validate the authenticated user's organization membership, role, and permissions before allowing access.
+- **Frontend:** Navigation menus, dashboard widgets, buttons, actions, forms, and data tables must adapt dynamically according to the user's permissions.
+
+Never rely exclusively on frontend restrictions for security.
+
+All permissions must be organization-specific. A user may have different roles in different organizations.
+
+---
+
+## 6.3.1 OWNER ROLE
+
+**Purpose:** The OWNER is the primary business owner and has complete control over the organization, its members, business operations, financial information, and system configuration.
+
+The OWNER has unrestricted access to all organization-level features.
+
+### A. OWNER Dashboard
+
+The OWNER dashboard must provide a complete overview of the organization's business performance.
+
+**1. Business Overview Statistics**
+
+Display:
+
+- Total Products
+- Total Suppliers
+- Total Customers
+- Total Warehouses
+- Total Inventory Value
+- Total Purchase Orders
+- Total Sales Orders
+- Pending Purchase Orders
+- Pending Sales Orders
+- Pending Shipments
+- Monthly Revenue
+- Monthly Expenses
+- Estimated Profit
+- Low Stock Products
+
+**2. Financial Overview**
+
+Display:
+
+- Total Revenue
+- Total Expenses
+- Net Profit
+- Outstanding Customer Payments
+- Outstanding Supplier Payments
+- Monthly Financial Summary
+- Revenue vs Expenses Chart
+
+**3. Business Analytics**
+
+Display:
+
+- Monthly Revenue vs Expenses
+- Purchase vs Sales Performance
+- Inventory Distribution
+- Order Status Distribution
+- Top Selling Products
+- Best Performing Suppliers
+- Warehouse Performance
+
+**4. Operational Overview**
+
+Display:
+
+- Recent Purchase Orders
+- Recent Sales Orders
+- Recent Transactions
+- Recent Stock Movements
+- Pending Shipments
+- Upcoming Deliveries
+- Low Stock Alerts
+- Recent Team Activities
+
+**5. Organization Overview**
+
+Display:
+
+- Total Team Members
+- Active Members
+- Pending Invitations
+- Team Member Activity
+- Recent Organization Activities
+
+The OWNER must be able to filter dashboard information by date range.
+
+### B. OWNER Permissions
+
+**Organization Management**
+- Create and update organization details.
+- Upload or change organization logo.
+- Manage organization information.
+- Configure country, currency, time zone, and regional settings.
+- Switch between organizations.
+- Access all organization settings.
+
+**Team Management**
+- Invite new members.
+- View all organization members.
+- Change member roles.
+- Activate or deactivate members.
+- Remove members.
+- Manage pending invitations.
+- View team activity.
+- Assign and revoke member access.
+
+**Supplier Management**
+- Create suppliers.
+- View suppliers.
+- Update suppliers.
+- Archive or delete suppliers.
+- Access supplier payment information.
+- View complete supplier purchase history.
+
+**Customer Management**
+- Full customer CRUD access.
+- View customer profiles.
+- Access customer order history.
+- View payment information.
+
+**Product and Category Management**
+- Full product CRUD access.
+- Manage product categories.
+- Upload and manage product images.
+- Update product pricing.
+- Configure minimum stock levels.
+- Archive or delete products.
+
+**Warehouse Management**
+- Create warehouses.
+- Update warehouse details.
+- Assign warehouse managers.
+- Delete or archive warehouses.
+- View all warehouse inventory.
+
+**Inventory Management**
+- View all inventory.
+- Add stock.
+- Remove stock.
+- Adjust stock quantities.
+- Transfer stock between warehouses.
+- View stock movement history.
+- Access inventory valuation.
+- Manage inventory-related settings.
+
+**Purchase Order Management**
+- Create purchase orders.
+- Edit purchase orders.
+- Approve purchase orders.
+- Cancel purchase orders.
+- Receive purchased items.
+- View all purchase order histories.
+- Generate printable purchase orders.
+
+**Sales Order Management**
+- Create sales orders.
+- Edit sales orders.
+- Confirm orders.
+- Process orders.
+- Cancel orders.
+- Manage discounts and taxes.
+- Track payments.
+- Generate invoices.
+- View complete sales history.
+
+**Shipment Management**
+- Create shipments.
+- Update shipment details.
+- Assign carriers.
+- Update tracking information.
+- Change shipment status.
+- View shipment history.
+- Manage delivery information.
+
+**Transactions and Expenses**
+- Create income records.
+- Record expenses.
+- Update transactions.
+- Delete or archive transactions.
+- View all financial records.
+- View monthly financial summaries.
+- Access payment information.
+
+**Analytics and Reports**
+- Access all analytics.
+- View financial reports.
+- View inventory reports.
+- View sales reports.
+- View purchase reports.
+- View supplier performance.
+- View warehouse performance.
+- Export available reports.
+
+**AI Assistant and Documents**
+- Access the AI Assistant.
+- Ask questions about all organization-authorized business data.
+- Upload business documents.
+- View uploaded documents.
+- Delete documents.
+- Reprocess documents.
+- Access AI conversation history.
+- Receive AI-generated business insights.
+
+**Notifications and Activity Logs**
+- View all organization notifications.
+- View organization activity logs.
+- Receive critical business alerts.
+
+---
+
+## 6.3.2 ADMIN ROLE
+
+**Purpose:** The ADMIN is responsible for managing daily business operations and organizational administration. The ADMIN has broad operational permissions but does not own the organization.
+
+The ADMIN can manage most business modules and team members. However, ownership-level controls and sensitive organization-wide settings remain restricted.
+
+### A. ADMIN Dashboard
+
+The ADMIN dashboard should focus on operational performance, team activities, and business management.
+
+**1. Business Overview**
+
+Display:
+
+- Total Products
+- Total Suppliers
+- Total Customers
+- Total Warehouses
+- Total Inventory Value
+- Total Purchase Orders
+- Total Sales Orders
+- Pending Purchase Orders
+- Pending Sales Orders
+- Pending Shipments
+- Low Stock Products
+
+**2. Financial Summary**
+
+Display:
+
+- Monthly Revenue
+- Monthly Expenses
+- Outstanding Customer Payments
+- Outstanding Supplier Payments
+- Revenue vs Expenses Chart
+
+Financial information must be visible only to ADMIN users with the appropriate financial permissions.
+
+**3. Operational Performance**
+
+Display:
+
+- Purchase Order Status
+- Sales Order Status
+- Inventory Overview
+- Warehouse Stock Distribution
+- Low Stock Alerts
+- Pending Deliveries
+- Recent Stock Movements
+
+**4. Team Overview**
+
+Display:
+
+- Total Team Members
+- Active Members
+- Pending Invitations
+- Recent Team Activities
+
+**5. Recent Activities**
+
+Display:
+
+- Recently Created Orders
+- Recently Updated Products
+- Recent Inventory Changes
+- Recent Supplier Updates
+- Recent Shipments
+- Recent Team Activities
+
+### B. ADMIN Permissions
+
+**Organization Management**
+- View organization information.
+- Update permitted business profile details.
+- View organization settings.
+- Manage operational settings.
+- Cannot transfer organization ownership.
+- Cannot delete the organization.
+- Cannot change ownership-level security settings.
+
+**Team Management**
+- Invite new members.
+- View organization members.
+- Assign MANAGER and STAFF roles.
+- Update member information.
+- Activate or deactivate members.
+- Remove MANAGER and STAFF members.
+- Manage pending invitations.
+- View team activities.
+
+ADMIN must not:
+- Remove or modify the OWNER.
+- Promote themselves to OWNER.
+- Transfer organization ownership.
+- Change the OWNER's role.
+
+**Supplier Management**
+- Full supplier CRUD access.
+- Manage supplier contact information.
+- View supplier payment information.
+- View supplier purchase history.
+
+**Customer Management**
+- Full customer CRUD access.
+- View customer profiles.
+- View customer order histories.
+- Manage customer contact information.
+
+**Product and Category Management**
+- Full product CRUD access.
+- Manage categories.
+- Upload product images.
+- Update product prices.
+- Configure minimum stock levels.
+
+**Warehouse Management**
+- Create warehouses.
+- Update warehouses.
+- Assign warehouse managers.
+- View warehouse inventory.
+- Archive warehouses when permitted.
+
+**Inventory Management**
+- View all inventory.
+- Add and remove stock.
+- Adjust inventory.
+- Transfer stock between warehouses.
+- View stock movement history.
+- Monitor low-stock alerts.
+- View inventory valuation.
+
+**Purchase Order Management**
+- Create purchase orders.
+- Update purchase orders.
+- Approve purchase orders.
+- Receive purchased items.
+- Cancel purchase orders.
+- View purchase history.
+- Generate printable purchase orders.
+
+**Sales Order Management**
+- Create sales orders.
+- Update sales orders.
+- Confirm sales orders.
+- Process orders.
+- Cancel orders.
+- Manage discounts and taxes.
+- Track customer payments.
+- Generate invoices.
+
+**Shipment Management**
+- Full shipment management.
+- Create shipments.
+- Update shipment details.
+- Manage carriers.
+- Update tracking numbers.
+- Update shipment statuses.
+- View delivery histories.
+
+**Transactions and Expenses**
+- View financial transactions.
+- Record income.
+- Record expenses.
+- Update transactions.
+- Manage transaction categories.
+- View monthly financial summaries.
+
+Deleting or modifying finalized financial records should require additional authorization.
+
+**Analytics and Reports**
+- Access operational analytics.
+- View sales reports.
+- View purchase reports.
+- View inventory reports.
+- View supplier reports.
+- View warehouse reports.
+- Access financial reports when authorized.
+- Export available reports.
+
+**AI Assistant and Documents**
+- Access the AI Assistant.
+- Ask questions about permitted organization data.
+- Upload documents.
+- View documents.
+- Delete documents they are authorized to manage.
+- Reprocess documents.
+- View AI conversation history.
+
+**Notifications**
+- View operational notifications.
+- Manage operational alerts.
+- View relevant team activities.
+
+---
+
+## 6.3.3 MANAGER ROLE
+
+**Purpose:** The MANAGER is responsible for supervising daily supply chain operations, including inventory, procurement, purchase orders, sales orders, suppliers, warehouses, and shipments.
+
+The MANAGER should focus on operational efficiency rather than organization administration or sensitive financial management.
+
+### A. MANAGER Dashboard
+
+The MANAGER dashboard must provide an operational overview of the business.
+
+**1. Inventory Overview**
+
+Display:
+
+- Total Products
+- Total Available Stock
+- Total Stock Value
+- Low Stock Products
+- Out-of-Stock Products
+- Recent Stock Movements
+- Warehouse Stock Distribution
+
+**2. Order Overview**
+
+Display:
+
+- Total Purchase Orders
+- Pending Purchase Orders
+- Approved Purchase Orders
+- Partially Received Orders
+- Total Sales Orders
+- Pending Sales Orders
+- Processing Orders
+- Completed Orders
+
+**3. Shipment Overview**
+
+Display:
+
+- Pending Shipments
+- Preparing Shipments
+- In-Transit Shipments
+- Out-for-Delivery Shipments
+- Delayed Shipments
+- Upcoming Deliveries
+
+**4. Supplier Overview**
+
+Display:
+
+- Total Suppliers
+- Active Suppliers
+- Recent Supplier Activities
+- Recent Purchase History
+
+**5. Operational Alerts**
+
+Display:
+
+- Low Stock Alerts
+- Out-of-Stock Alerts
+- Pending Purchase Order Approvals
+- Delayed Shipments
+- Pending Deliveries
+- Inventory Transfer Requests
+
+**6. Recent Activities**
+
+Display:
+
+- Recent Inventory Updates
+- Recent Purchase Orders
+- Recent Sales Orders
+- Recent Stock Transfers
+- Recent Shipment Updates
+
+The MANAGER dashboard must not display organization ownership information, team administration controls, or unrestricted financial analytics.
+
+### B. MANAGER Permissions
+
+**Organization Management**
+- View basic organization information.
+- View assigned operational settings.
+- Cannot update organization ownership information.
+- Cannot manage organization security settings.
+- Cannot invite or remove organization members.
+
+**Team Management**
+- View relevant operational team information when authorized.
+- Cannot invite members.
+- Cannot change member roles.
+- Cannot activate or deactivate members.
+- Cannot remove members.
+
+**Supplier Management**
+- Create suppliers.
+- View suppliers.
+- Update supplier information.
+- View supplier contact information.
+- View supplier purchase history.
+- Cannot permanently delete suppliers.
+
+**Customer Management**
+- View customers.
+- View customer profiles.
+- View customer contact information.
+- View customer order histories.
+- Cannot delete customers.
+- Cannot manage sensitive customer financial information unless explicitly authorized.
+
+**Product and Category Management**
+- View products.
+- Create products when permitted.
+- Update product descriptions and operational details.
+- View product pricing required for order processing.
+- View categories.
+- Cannot change organization-wide pricing policies.
+- Cannot permanently delete products.
+
+**Warehouse Management**
+- View assigned warehouses.
+- View warehouse details.
+- Monitor warehouse inventory.
+- Manage warehouse stock operations.
+- Update permitted operational warehouse information.
+- Cannot delete warehouses.
+- Cannot change organization-level warehouse settings.
+
+**Inventory Management**
+- View inventory.
+- Add stock.
+- Remove stock.
+- Perform stock adjustments.
+- Transfer stock between warehouses.
+- View stock movement history.
+- Monitor stock availability.
+- Manage low-stock operational alerts.
+- View inventory valuation when required for operational purposes.
+
+All stock adjustments and transfers must be recorded in the inventory movement history.
+
+**Purchase Order Management**
+- Create purchase orders.
+- View purchase orders.
+- Update eligible purchase orders.
+- Submit purchase orders for approval.
+- Approve purchase orders only if explicitly granted approval permission.
+- Receive purchased items.
+- Update receiving information.
+- View purchase history.
+- Generate printable purchase orders.
+
+**Sales Order Management**
+- Create sales orders.
+- View sales orders.
+- Update eligible sales orders.
+- Confirm sales orders when authorized.
+- Process orders.
+- Update operational order statuses.
+- View customer order information.
+- Generate invoices when authorized.
+
+**Shipment Management**
+- Create shipments.
+- View shipments.
+- Update shipment details.
+- Assign carriers.
+- Update tracking numbers.
+- Change shipment statuses.
+- Monitor deliveries.
+- View shipment timelines.
+
+**Transactions and Expenses**
+- View transaction information directly related to assigned operational tasks when authorized.
+- View purchase costs required for procurement.
+- Cannot access unrestricted financial records.
+- Cannot manage organization-wide financial reports.
+- Cannot delete finalized transactions.
+
+**Analytics and Reports**
+- Access inventory analytics.
+- Access warehouse reports.
+- Access purchase reports.
+- Access sales order operational reports.
+- Access shipment performance reports.
+- Cannot access unrestricted profit, revenue, or expense analytics.
+
+**AI Assistant and Documents**
+- Access the AI Assistant.
+- Ask operational questions.
+- Retrieve permitted inventory information.
+- Retrieve permitted supplier information.
+- Retrieve permitted purchase and sales order information.
+- Retrieve permitted shipment information.
+- View operational documents.
+- Upload documents when authorized.
+- Cannot retrieve restricted financial or organizational information.
+
+**Notifications**
+- Receive inventory alerts.
+- Receive low-stock alerts.
+- Receive purchase order notifications.
+- Receive shipment notifications.
+- Receive delivery alerts.
+- Receive relevant operational notifications.
+
+---
+
+## 6.3.4 STAFF ROLE
+
+**Purpose:** STAFF members perform assigned daily operational tasks. They have limited access to the system and should only see the information necessary to complete their responsibilities.
+
+STAFF members must not have administrative privileges or unrestricted access to business information.
+
+### A. STAFF Dashboard
+
+The STAFF dashboard must be simple, task-oriented, and focused on assigned operational responsibilities.
+
+**1. My Work Overview**
+
+Display:
+
+- My Assigned Tasks
+- My Pending Tasks
+- My Completed Tasks
+- My Recent Activities
+
+**2. Inventory Overview**
+
+Display only authorized inventory information:
+
+- Available Products
+- Assigned Warehouse Stock
+- Low Stock Alerts
+- Recent Stock Movements
+
+**3. Order Overview**
+
+Display:
+
+- Assigned Purchase Orders
+- Assigned Sales Orders
+- Orders Requiring Action
+- Recently Updated Orders
+
+**4. Shipment Overview**
+
+Display:
+
+- Assigned Shipments
+- Pending Deliveries
+- Shipments Being Prepared
+- In-Transit Shipments
+- Upcoming Delivery Tasks
+
+**5. Notifications**
+
+Display:
+
+- New Task Assignments
+- Inventory Alerts
+- Order Updates
+- Shipment Updates
+- Important Operational Notifications
+
+The STAFF dashboard must not display:
+
+- Total Organization Revenue
+- Total Organization Expenses
+- Net Profit
+- Organization-Wide Financial Analytics
+- Complete Supplier Payment Information
+- Organization Settings
+- Team Management Statistics
+- Sensitive Business Reports
+
+### B. STAFF Permissions
+
+**Organization Management**
+- View basic organization information.
+- Cannot create or update organizations.
+- Cannot access organization settings.
+- Cannot manage organization members.
+
+**Team Management**
+- View their own profile.
+- View permitted basic team information.
+- Cannot invite members.
+- Cannot change roles.
+- Cannot remove members.
+
+**Supplier Management**
+- View suppliers relevant to assigned tasks.
+- View basic supplier contact information when authorized.
+- Cannot create suppliers.
+- Cannot update supplier information.
+- Cannot delete suppliers.
+- Cannot access sensitive supplier payment information.
+
+**Customer Management**
+- View customers associated with assigned orders.
+- View permitted customer contact information.
+- Cannot create customers.
+- Cannot update customer financial information.
+- Cannot delete customers.
+
+**Product and Category Management**
+- View products.
+- Search products.
+- View SKU and barcode.
+- View product descriptions.
+- View authorized product prices.
+- View product categories.
+- Cannot create or delete products.
+- Cannot change product pricing.
+- Cannot manage categories.
+
+**Warehouse Management**
+- View assigned warehouses.
+- View warehouse locations.
+- View authorized stock availability.
+- Cannot create warehouses.
+- Cannot update warehouse configurations.
+- Cannot delete warehouses.
+
+**Inventory Management**
+- View assigned warehouse inventory.
+- View product stock availability.
+- Record stock-in operations when explicitly authorized.
+- Record stock-out operations when explicitly authorized.
+- Submit stock adjustment requests.
+- View permitted stock movement history.
+- Cannot approve high-impact stock adjustments.
+- Cannot perform unrestricted inter-warehouse transfers.
+
+**Purchase Order Management**
+- View assigned purchase orders.
+- View permitted purchase order details.
+- Update receiving information when authorized.
+- Record received quantities when assigned.
+- Cannot approve purchase orders.
+- Cannot cancel purchase orders.
+- Cannot modify purchase order pricing.
+- Cannot create unrestricted purchase orders.
+
+**Sales Order Management**
+- View assigned sales orders.
+- View relevant customer information.
+- View product and quantity information.
+- Update permitted processing information.
+- Assist with order preparation.
+- Cannot approve or cancel sales orders.
+- Cannot modify order pricing or discounts.
+- Cannot access unrestricted customer payment records.
+
+**Shipment Management**
+- View assigned shipments.
+- View shipment details.
+- Update permitted preparation statuses.
+- Record package preparation information.
+- Update delivery information when authorized.
+- Cannot modify shipping costs.
+- Cannot change restricted shipment information.
+- Cannot delete shipments.
+
+**Transactions and Expenses**
+- Cannot access organization-wide financial transactions.
+- Cannot view revenue or profit analytics.
+- Cannot create or modify financial records unless explicitly granted a separate operational expense-recording permission.
+
+**Analytics and Reports**
+- Cannot access organization-wide analytics.
+- Cannot access financial reports.
+- Cannot export sensitive business reports.
+- Can view operational information directly related to assigned tasks.
+
+**AI Assistant and Documents**
+- Access the AI Assistant with restricted permissions.
+- Ask questions about authorized operational information.
+- View permitted operational documents.
+- Cannot upload or delete organization-wide documents unless explicitly authorized.
+- Cannot retrieve confidential financial or administrative information.
+- Cannot access other users' private conversations unless explicitly shared.
+
+**Notifications**
+- Receive assigned task notifications.
+- Receive relevant inventory notifications.
+- Receive assigned order updates.
+- Receive shipment and delivery notifications.
+
+---
+
+## 6.3.5 ROLE PERMISSION MATRIX
+
+Use the following matrix as the default permission policy.
+
+| Module | OWNER | ADMIN | MANAGER | STAFF |
+|---|---|---|---|---|
+| Organization settings | Full | Limited | View | No |
+| Team management | Full | Operational | No | No |
+| Supplier management | Full | Full | Operational | View |
+| Customer management | Full | Full | Operational | Assigned only |
+| Products | Full | Full | Operational | View |
+| Categories | Full | Full | View | View |
+| Warehouses | Full | Full | Operational | Assigned view |
+| Inventory | Full | Full | Full operational | Restricted |
+| Purchase orders | Full | Full | Operational | Assigned tasks |
+| Sales orders | Full | Full | Operational | Assigned tasks |
+| Shipments | Full | Full | Full operational | Assigned tasks |
+| Transactions | Full | Authorized | Restricted | No |
+| Financial analytics | Full | Authorized | No | No |
+| Operational analytics | Full | Full | Full | Restricted |
+| AI Assistant | Full | Authorized | Operational | Restricted |
+| Document management | Full | Authorized | Operational | Restricted |
+| Notifications | Full | Full | Operational | Assigned |
+| Activity logs | Full | Operational | Relevant | Own activities |
+
+**Permission terminology:**
+
+- **Full:** Complete access to the module, including authorized creation, viewing, updating, deletion, and management operations.
+- **Authorized:** Access according to the specific permission granted.
+- **Operational:** Access to perform day-to-day business operations without administrative control.
+- **Restricted:** Only specific permitted operations or assigned records.
+- **Assigned:** Only records associated with the user's assigned responsibilities.
+- **View:** Read-only access.
+- **No:** No access.
+
+---
+
+## 6.3.6 DASHBOARD AND NAVIGATION RULES
+
+The application must dynamically generate each user's dashboard and sidebar navigation based on their role and permissions.
+
+### OWNER Sidebar
+
+- Overview
+- Organizations
+- Suppliers
+- Customers
+- Products
+- Categories
+- Warehouses
+- Inventory
+- Purchase Orders
+- Sales Orders
+- Shipments
+- Transactions
+- Analytics & Reports
+- AI Assistant
+- Documents
+- Team Management
+- Notifications
+- Settings
+- My Profile
+
+### ADMIN Sidebar
+
+- Overview
+- Suppliers
+- Customers
+- Products
+- Categories
+- Warehouses
+- Inventory
+- Purchase Orders
+- Sales Orders
+- Shipments
+- Transactions
+- Analytics & Reports
+- AI Assistant
+- Documents
+- Team Management
+- Notifications
+- Operational Settings
+- My Profile
+
+### MANAGER Sidebar
+
+- Overview
+- Suppliers
+- Customers
+- Products
+- Categories
+- Warehouses
+- Inventory
+- Purchase Orders
+- Sales Orders
+- Shipments
+- Operational Reports
+- AI Assistant
+- Documents
+- Notifications
+- My Profile
+
+### STAFF Sidebar
+
+- My Dashboard
+- Products
+- Inventory
+- My Purchase Orders
+- My Sales Orders
+- My Shipments
+- My Tasks
+- AI Assistant
+- Notifications
+- My Profile
+
+The sidebar must only display modules that the user is authorized to access.
+
+If a user does not have access to a particular module, the module must not appear in their navigation.
+
+Direct URL access must also be protected.
+
+---
+
+## 6.3.7 ADDITIONAL PERMISSION REQUIREMENTS
+
+### 1. Granular Permissions
+
+Do not implement RBAC using role names alone.
+
+Create a centralized permission system with individual permissions, such as:
+
+- supplier:create
+- supplier:read
+- supplier:update
+- supplier:delete
+- product:create
+- product:read
+- product:update
+- product:delete
+- inventory:read
+- inventory:stock_in
+- inventory:stock_out
+- inventory:adjust
+- inventory:transfer
+- purchase_order:create
+- purchase_order:read
+- purchase_order:update
+- purchase_order:approve
+- purchase_order:receive
+- sales_order:create
+- sales_order:read
+- sales_order:update
+- sales_order:cancel
+- shipment:create
+- shipment:read
+- shipment:update
+- transaction:read
+- transaction:create
+- transaction:update
+- analytics:financial
+- analytics:operational
+- team:invite
+- team:manage
+- organization:update
+- document:upload
+- document:read
+- document:delete
+- ai:chat
+
+Define default permission sets for OWNER, ADMIN, MANAGER, and STAFF.
+
+### 2. Record-Level Access
+
+Permissions must also determine which records a user can access.
+
+Examples:
+
+- STAFF can only access assigned tasks and authorized operational records.
+- MANAGER can access operational records within their organization and assigned operational scope.
+- ADMIN can access most organization records.
+- OWNER can access all organization records.
+
+### 3. Sensitive Actions
+
+Require additional authorization for sensitive actions, including:
+
+- Changing organization ownership.
+- Deleting critical business records.
+- Approving high-value purchase orders.
+- Making significant inventory adjustments.
+- Modifying finalized financial records.
+- Changing organization-wide security settings.
+
+Where appropriate, implement confirmation dialogs and record the action in ActivityLog.
+
+### 4. AI Permission Enforcement
+
+The AI Assistant must follow exactly the same authorization rules as the application.
+
+For example:
+
+- STAFF cannot ask AI to reveal organization revenue.
+- MANAGER cannot retrieve restricted financial information.
+- ADMIN cannot retrieve OWNER-only information.
+- OWNER can retrieve all organization information.
+
+Apply authorization before database retrieval and document retrieval, not just when generating the AI response.
+
+### 5. Organization Isolation
+
+A user must never access another organization's:
+
+- Products
+- Suppliers
+- Customers
+- Inventory
+- Warehouses
+- Orders
+- Transactions
+- Documents
+- AI conversations
+- Reports
+- Notifications
+
+Every organization-owned database query must be scoped to the authenticated user's active organization and verified membership.
+
+### 6. Permission-Aware UI
+
+The frontend must automatically adapt to permissions.
+
+Examples:
+
+- If the user cannot create products, hide the Create Product button.
+- If the user cannot delete suppliers, hide the Delete action.
+- If the user cannot approve purchase orders, hide the Approve button.
+- If the user cannot access financial analytics, hide financial charts and statistics.
+- If the user cannot manage members, hide Team Management controls.
+
+Backend authorization must still reject unauthorized requests even if someone manually calls an API.
+
+### 7. Activity Logging
+
+Maintain an ActivityLog for important business and administrative actions.
+
+Record:
+
+- User ID
+- Organization ID
+- User role at the time of action
+- Action performed
+- Module
+- Affected record ID
+- Timestamp
+- Relevant metadata
+
+The OWNER should have access to the complete organization activity history. Other roles should only see activity information permitted by their access level.
+
+### 8. Role Assignment and Ownership Protection
+
+- The OWNER role must be unique per organization.
+- Only the current OWNER can transfer ownership.
+- ADMIN cannot promote themselves to OWNER.
+- MANAGER and STAFF cannot modify their own roles.
+- Role changes must be recorded in ActivityLog.
+- When a user switches organizations, the system must load the role and permissions belonging to the selected organization.
+
+### 9. Future Extensibility
+
+Design the RBAC architecture so that new roles and custom permissions can be introduced later without rewriting the entire authorization system.
+
+The initial implementation must include only the four defined roles: OWNER, ADMIN, MANAGER, and STAFF.
+
+**FINAL RBAC REQUIREMENT:**
+
+Build four genuinely different role-based experiences, not one common dashboard with different buttons hidden.
+
+Each role must have its own appropriate dashboard statistics, widgets, sidebar navigation, available actions, data visibility, and access restrictions.
+
+The system must be secure at the API, database-query, and frontend levels. All permissions must be enforced consistently throughout the application.

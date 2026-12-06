@@ -17,7 +17,8 @@ const create = catchAsync(async (req: Request, res: Response) => {
 const list = catchAsync(async (req: Request, res: Response) => {
   const result = await productsService.listProducts(
     req.organization!.id,
-    req.query as Record<string, unknown>
+    req.query as Record<string, unknown>,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -30,7 +31,8 @@ const list = catchAsync(async (req: Request, res: Response) => {
 const getOne = catchAsync(async (req: Request, res: Response) => {
   const product = await productsService.getProductById(
     req.organization!.id,
-    String(req.params.id)
+    String(req.params.id),
+    req.memberRole!
   );
   sendResponse(res, { statusCode: 200, message: "Product fetched successfully", data: product });
 });
@@ -42,7 +44,8 @@ const update = catchAsync(async (req: Request, res: Response) => {
     req.authUser!.id,
     String(req.params.id),
     req.body,
-    files
+    files,
+    req.memberRole!
   );
   sendResponse(res, { statusCode: 200, message: "Product updated successfully", data: product });
 });
