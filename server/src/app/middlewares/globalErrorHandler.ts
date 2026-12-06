@@ -2,12 +2,12 @@ import { NextFunction, Request, Response } from "express";
 import { Prisma } from "@prisma/client";
 import { MulterError } from "multer";
 import { ZodError } from "zod";
-import config from "../config";
-import { logger } from "../config/logger";
-import { AppError } from "../errors/AppError";
-import { handlePrismaError } from "../errors/handlePrismaError";
-import { handleZodError } from "../errors/handleZodError";
-import { TErrorSources } from "../interface/error";
+import config from "../config/index.js";
+import { logger } from "../config/logger.js";
+import { AppError } from "../errors/AppError.js";
+import { handlePrismaError } from "../errors/handlePrismaError.js";
+import { handleZodError } from "../errors/handleZodError.js";
+import { TErrorSources } from "../interface/error.js";
 
 export const globalErrorHandler = (
   err: unknown,

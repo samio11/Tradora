@@ -1,20 +1,20 @@
 import { Router } from "express";
-import { aiAssistantRoutes } from "../../modules/ai-assistant/ai-assistant.routes";
-import { analyticsRoutes } from "../../modules/analytics/analytics.routes";
-import { categoriesRoutes } from "../../modules/categories/categories.routes";
-import { customersRoutes } from "../../modules/customers/customers.routes";
-import { inventoryRoutes } from "../../modules/inventory/inventory.routes";
-import { organizationsRoutes } from "../../modules/organizations/organizations.routes";
-import { procurementRoutes } from "../../modules/procurement/procurement.routes";
-import { productsRoutes } from "../../modules/products/products.routes";
-import { purchaseOrdersRoutes } from "../../modules/purchase-orders/purchase-orders.routes";
-import { salesOrdersRoutes } from "../../modules/sales-orders/sales-orders.routes";
-import { shipmentsRoutes } from "../../modules/shipments/shipments.routes";
-import { suppliersRoutes } from "../../modules/suppliers/suppliers.routes";
-import { transactionsRoutes } from "../../modules/transactions/transactions.routes";
-import { tasksRoutes } from "../../modules/tasks/tasks.routes";
-import { usersRoutes } from "../../modules/users/users.routes";
-import { warehousesRoutes } from "../../modules/warehouses/warehouses.routes";
+import { aiAssistantRoutes } from "../../modules/ai-assistant/ai-assistant.routes.js";
+import { analyticsRoutes } from "../../modules/analytics/analytics.routes.js";
+import { categoriesRoutes } from "../../modules/categories/categories.routes.js";
+import { customersRoutes } from "../../modules/customers/customers.routes.js";
+import { inventoryRoutes } from "../../modules/inventory/inventory.routes.js";
+import { organizationsRoutes } from "../../modules/organizations/organizations.routes.js";
+import { procurementRoutes } from "../../modules/procurement/procurement.routes.js";
+import { productsRoutes } from "../../modules/products/products.routes.js";
+import { purchaseOrdersRoutes } from "../../modules/purchase-orders/purchase-orders.routes.js";
+import { salesOrdersRoutes } from "../../modules/sales-orders/sales-orders.routes.js";
+import { shipmentsRoutes } from "../../modules/shipments/shipments.routes.js";
+import { suppliersRoutes } from "../../modules/suppliers/suppliers.routes.js";
+import { transactionsRoutes } from "../../modules/transactions/transactions.routes.js";
+import { tasksRoutes } from "../../modules/tasks/tasks.routes.js";
+import { usersRoutes } from "../../modules/users/users.routes.js";
+import { warehousesRoutes } from "../../modules/warehouses/warehouses.routes.js";
 
 export const rootRouter = Router();
 

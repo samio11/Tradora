@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
-import prisma from "../../app/config/prisma";
-import { logger } from "../../app/config/logger";
+import prisma from "../../app/config/prisma.js";
+import { logger } from "../../app/config/logger.js";
 
 export const logActivity = async (params: {
   organizationId: string;

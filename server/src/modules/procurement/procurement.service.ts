@@ -1,9 +1,9 @@
 import { Currency } from "@prisma/client";
 import Decimal from "decimal.js";
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
-import { mulMoney, toFixedMoney } from "../../shared/helpers/decimal.helper";
-import { purchaseOrdersService } from "../purchase-orders/purchase-orders.service";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { mulMoney, toFixedMoney } from "../../shared/helpers/decimal.helper.js";
+import { purchaseOrdersService } from "../purchase-orders/purchase-orders.service.js";
 
 const getReorderSuggestions = async (organizationId: string) => {
   const products = await prisma.product.findMany({

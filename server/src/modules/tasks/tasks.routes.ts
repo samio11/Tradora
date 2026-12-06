@@ -4,10 +4,10 @@ import {
   requireAnyPermission,
   requireOrg,
   requirePermission,
-} from "../../app/middlewares/auth.middleware";
-import { validateRequest } from "../../app/middlewares/validateRequest";
-import { tasksController } from "./tasks.controller";
-import { createTaskSchema, updateTaskSchema } from "./tasks.validation";
+} from "../../app/middlewares/auth.middleware.js";
+import { validateRequest } from "../../app/middlewares/validateRequest.js";
+import { tasksController } from "./tasks.controller.js";
+import { createTaskSchema, updateTaskSchema } from "./tasks.validation.js";
 
 const router = Router();
 router.use(authenticate, requireOrg);

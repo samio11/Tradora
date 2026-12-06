@@ -4,14 +4,14 @@ import {
   requireAnyPermission,
   requireOrg,
   requirePermission,
-} from "../../app/middlewares/auth.middleware";
-import { validateRequest } from "../../app/middlewares/validateRequest";
-import { purchaseOrdersController } from "./purchase-orders.controller";
+} from "../../app/middlewares/auth.middleware.js";
+import { validateRequest } from "../../app/middlewares/validateRequest.js";
+import { purchaseOrdersController } from "./purchase-orders.controller.js";
 import {
   createPurchaseOrderSchema,
   receivePurchaseOrderSchema,
   updatePurchaseOrderSchema,
-} from "./purchase-orders.validation";
+} from "./purchase-orders.validation.js";
 
 const router = Router();
 router.use(authenticate, requireOrg);

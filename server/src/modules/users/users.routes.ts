@@ -3,16 +3,16 @@ import {
   authenticate,
   requireOrg,
   requirePermission,
-} from "../../app/middlewares/auth.middleware";
-import { uploadImage } from "../../app/middlewares/upload";
-import { validateRequest } from "../../app/middlewares/validateRequest";
-import { usersController } from "./users.controller";
+} from "../../app/middlewares/auth.middleware.js";
+import { uploadImage } from "../../app/middlewares/upload.js";
+import { validateRequest } from "../../app/middlewares/validateRequest.js";
+import { usersController } from "./users.controller.js";
 import {
   acceptInvitationSchema,
   inviteMemberSchema,
   updateMemberRoleSchema,
   updateProfileSchema,
-} from "./users.validation";
+} from "./users.validation.js";
 
 const router = Router();
 

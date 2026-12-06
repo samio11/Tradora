@@ -2,8 +2,8 @@ import { DocumentType } from "@prisma/client";
 import { parse as parseCsv } from "csv-parse/sync";
 import mammoth from "mammoth";
 import pdfParse from "pdf-parse";
-import { AppError } from "../../app/errors/AppError";
-import { sanitizeUntrustedText } from "../../shared/helpers/sanitize.helper";
+import { AppError } from "../../app/errors/AppError.js";
+import { sanitizeUntrustedText } from "../../shared/helpers/sanitize.helper.js";
 
 export const extractDocumentText = async (
   buffer: Buffer,

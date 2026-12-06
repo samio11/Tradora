@@ -1,9 +1,9 @@
 import express, { Router } from "express";
-import { authenticate } from "../../app/middlewares/auth.middleware";
-import { authRateLimiter } from "../../app/middlewares/rateLimiter";
-import { validateRequest } from "../../app/middlewares/validateRequest";
-import { authController } from "./auth.controller";
-import { loginSchema, registerSchema } from "./auth.validation";
+import { authenticate } from "../../app/middlewares/auth.middleware.js";
+import { authRateLimiter } from "../../app/middlewares/rateLimiter.js";
+import { validateRequest } from "../../app/middlewares/validateRequest.js";
+import { authController } from "./auth.controller.js";
+import { loginSchema, registerSchema } from "./auth.validation.js";
 
 const router = Router();
 const jsonParser = express.json({ limit: "1mb" });

@@ -1,9 +1,9 @@
 import { Prisma, Role, TaskStatus } from "@prisma/client";
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
-import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
-import { assertOrganizationAssignee } from "../../shared/helpers/assignment.helper";
-import { logActivity } from "../../shared/helpers/activity.helper";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination.js";
+import { assertOrganizationAssignee } from "../../shared/helpers/assignment.helper.js";
+import { logActivity } from "../../shared/helpers/activity.helper.js";
 
 const listTasks = async (
   organizationId: string,

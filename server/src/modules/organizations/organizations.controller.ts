@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
-import { AppError } from "../../app/errors/AppError";
-import { catchAsync } from "../../app/utils/catchAsync";
-import { sendResponse } from "../../app/utils/sendResponse";
-import { organizationsService } from "./organizations.service";
+import { AppError } from "../../app/errors/AppError.js";
+import { catchAsync } from "../../app/utils/catchAsync.js";
+import { sendResponse } from "../../app/utils/sendResponse.js";
+import { organizationsService } from "./organizations.service.js";
 
 const createOrganization = catchAsync(async (req: Request, res: Response) => {
   const org = await organizationsService.createOrganization(req.authUser!.id, req.body);

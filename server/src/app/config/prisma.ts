@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import config from "./index";
+import config from "./index.js";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;

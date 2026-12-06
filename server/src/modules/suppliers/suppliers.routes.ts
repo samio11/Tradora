@@ -3,10 +3,10 @@ import {
   authenticate,
   requireOrg,
   requirePermission,
-} from "../../app/middlewares/auth.middleware";
-import { validateRequest } from "../../app/middlewares/validateRequest";
-import { suppliersController } from "./suppliers.controller";
-import { createSupplierSchema, updateSupplierSchema } from "./suppliers.validation";
+} from "../../app/middlewares/auth.middleware.js";
+import { validateRequest } from "../../app/middlewares/validateRequest.js";
+import { suppliersController } from "./suppliers.controller.js";
+import { createSupplierSchema, updateSupplierSchema } from "./suppliers.validation.js";
 
 const router = Router();
 router.use(authenticate, requireOrg);

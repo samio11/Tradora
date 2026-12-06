@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { TErrorSources, TGenericError } from "../interface/error";
+import { TErrorSources, TGenericError } from "../interface/error.js";
 
 export const handlePrismaError = (
   err: Prisma.PrismaClientKnownRequestError | Prisma.PrismaClientValidationError

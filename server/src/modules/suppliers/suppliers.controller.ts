@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import { catchAsync } from "../../app/utils/catchAsync";
-import { sendResponse } from "../../app/utils/sendResponse";
-import { suppliersService } from "./suppliers.service";
+import { catchAsync } from "../../app/utils/catchAsync.js";
+import { sendResponse } from "../../app/utils/sendResponse.js";
+import { suppliersService } from "./suppliers.service.js";
 
 const create = catchAsync(async (req: Request, res: Response) => {
   const supplier = await suppliersService.createSupplier(

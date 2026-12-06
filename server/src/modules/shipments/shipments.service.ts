@@ -1,13 +1,13 @@
 import { Prisma, Role, ShipmentStatus } from "@prisma/client";
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
-import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
-import { invalidateOrgCache } from "../../integrations/redis/redis.service";
-import { logActivity } from "../../shared/helpers/activity.helper";
-import { toPrismaDecimal } from "../../shared/helpers/decimal.helper";
-import { createNotification } from "../../shared/helpers/notification.helper";
-import { generateOrderNumber } from "../../shared/helpers/sanitize.helper";
-import { assertOrganizationAssignee } from "../../shared/helpers/assignment.helper";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination.js";
+import { invalidateOrgCache } from "../../integrations/redis/redis.service.js";
+import { logActivity } from "../../shared/helpers/activity.helper.js";
+import { toPrismaDecimal } from "../../shared/helpers/decimal.helper.js";
+import { createNotification } from "../../shared/helpers/notification.helper.js";
+import { generateOrderNumber } from "../../shared/helpers/sanitize.helper.js";
+import { assertOrganizationAssignee } from "../../shared/helpers/assignment.helper.js";
 
 interface TrackingEvent {
   status: ShipmentStatus;

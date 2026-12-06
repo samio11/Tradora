@@ -1,5 +1,5 @@
 import { Response } from "express";
-import { PaginationMeta } from "../../shared/interfaces";
+import { PaginationMeta } from "../../shared/interfaces/index.js";
 
 type TResponse<T> = {
   statusCode: number;

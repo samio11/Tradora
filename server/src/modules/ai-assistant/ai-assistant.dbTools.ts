@@ -1,10 +1,10 @@
 import { Prisma, Role } from "@prisma/client";
 import Decimal from "decimal.js";
-import prisma from "../../app/config/prisma";
-import { ROLE_PERMISSIONS } from "../../shared/constants/rbac";
-import { toFixedMoney } from "../../shared/helpers/decimal.helper";
-import { inventoryService } from "../inventory/inventory.service";
-import { procurementService } from "../procurement/procurement.service";
+import prisma from "../../app/config/prisma.js";
+import { ROLE_PERMISSIONS } from "../../shared/constants/rbac.js";
+import { toFixedMoney } from "../../shared/helpers/decimal.helper.js";
+import { inventoryService } from "../inventory/inventory.service.js";
+import { procurementService } from "../procurement/procurement.service.js";
 
 export type QueryIntent =
   | "LOW_STOCK"

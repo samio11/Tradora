@@ -1,15 +1,15 @@
 import { Currency, PaymentMethod, Prisma, PurchaseOrderStatus, Role } from "@prisma/client";
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
-import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
-import { invalidateOrgCache } from "../../integrations/redis/redis.service";
-import { logActivity } from "../../shared/helpers/activity.helper";
-import { calculateOrderTotals, mulMoney, toPrismaDecimal } from "../../shared/helpers/decimal.helper";
-import { createNotification } from "../../shared/helpers/notification.helper";
-import { generateOrderNumber } from "../../shared/helpers/sanitize.helper";
-import { assertOrganizationAssignee } from "../../shared/helpers/assignment.helper";
-import { ROLE_PERMISSIONS } from "../../shared/constants/rbac";
-import { applyStockDeltaTx } from "../inventory/inventory.service";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination.js";
+import { invalidateOrgCache } from "../../integrations/redis/redis.service.js";
+import { logActivity } from "../../shared/helpers/activity.helper.js";
+import { calculateOrderTotals, mulMoney, toPrismaDecimal } from "../../shared/helpers/decimal.helper.js";
+import { createNotification } from "../../shared/helpers/notification.helper.js";
+import { generateOrderNumber } from "../../shared/helpers/sanitize.helper.js";
+import { assertOrganizationAssignee } from "../../shared/helpers/assignment.helper.js";
+import { ROLE_PERMISSIONS } from "../../shared/constants/rbac.js";
+import { applyStockDeltaTx } from "../inventory/inventory.service.js";
 
 const createPurchaseOrder = async (
   organizationId: string,

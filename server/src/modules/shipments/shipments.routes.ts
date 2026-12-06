@@ -4,10 +4,10 @@ import {
   requireAnyPermission,
   requireOrg,
   requirePermission,
-} from "../../app/middlewares/auth.middleware";
-import { validateRequest } from "../../app/middlewares/validateRequest";
-import { shipmentsController } from "./shipments.controller";
-import { createShipmentSchema, updateShipmentSchema } from "./shipments.validation";
+} from "../../app/middlewares/auth.middleware.js";
+import { validateRequest } from "../../app/middlewares/validateRequest.js";
+import { shipmentsController } from "./shipments.controller.js";
+import { createShipmentSchema, updateShipmentSchema } from "./shipments.validation.js";
 
 const router = Router();
 router.use(authenticate, requireOrg);

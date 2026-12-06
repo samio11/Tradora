@@ -1,12 +1,12 @@
 import { Prisma, Role, StockMovementType } from "@prisma/client";
 import Decimal from "decimal.js";
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
-import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
-import { invalidateOrgCache } from "../../integrations/redis/redis.service";
-import { logActivity } from "../../shared/helpers/activity.helper";
-import { mulMoney, toFixedMoney } from "../../shared/helpers/decimal.helper";
-import { createNotification } from "../../shared/helpers/notification.helper";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination.js";
+import { invalidateOrgCache } from "../../integrations/redis/redis.service.js";
+import { logActivity } from "../../shared/helpers/activity.helper.js";
+import { mulMoney, toFixedMoney } from "../../shared/helpers/decimal.helper.js";
+import { createNotification } from "../../shared/helpers/notification.helper.js";
 
 /**
  * Shared atomic stock mutation helper executed inside a Prisma transaction.

@@ -1,7 +1,7 @@
 import rateLimit from "express-rate-limit";
 import RedisStore from "rate-limit-redis";
-import config from "../config";
-import { getRedisClient } from "../../integrations/redis/redis.service";
+import config from "../config/index.js";
+import { getRedisClient } from "../../integrations/redis/redis.service.js";
 
 const buildStore = (prefix: string) => {
   const client = getRedisClient();

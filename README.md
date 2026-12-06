@@ -146,4 +146,33 @@ npm run prisma:seed
 
 ## Deployment
 
-The repository includes `server/Dockerfile`. A root Docker Compose setup, Nginx configuration, Kubernetes manifests, and full end-to-end deployment verification have not yet been completed. Review environment values, rotate all development credentials, configure production database/auth/provider settings, and follow the deployment platform's security guidance before exposing a deployment.
+Deploy the client and API as **two separate Vercel projects** from this GitHub repository:
+
+1. Create a PostgreSQL database that supports `pgvector`. The initial Prisma migration enables the `vector` extension. Use the database provider's direct connection URL when applying migrations.
+2. In Vercel, import this repository as an API project and set **Root Directory** to `server`. Keep the included `vercel.json`; it exposes the Express app as a Vercel Function. Assign the project a stable domain, such as `tradora-api.vercel.app`.
+3. Add these environment variables to the API project (at least for **Production**):
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | Production PostgreSQL connection URL with `pgvector` available |
+   | `BETTER_AUTH_SECRET` | Unique random secret (at least 32 characters); never reuse the development default |
+   | `FRONTEND_URL` | Exact public client origin, e.g. `https://tradora.vercel.app` |
+   | `BACKEND_URL` | Exact API origin, e.g. `https://tradora-api.vercel.app` |
+
+   Configure optional services only if you use them: `REDIS_URL`, Google OAuth credentials, SMTP settings, Cloudinary credentials, and the API key for the selected AI provider. Set Google OAuth's authorized redirect URI to `https://<api-domain>/api/v1/auth/callback/google` if Google sign-in is enabled. Vercel provides `NODE_ENV=production` for production deployments.
+4. Apply the production database migrations once, before using the app. From PowerShell in the repository:
+
+   ```powershell
+   cd server
+   $env:DATABASE_URL = "<production direct PostgreSQL URL>"
+   npm ci
+   npm run prisma:deploy
+   Remove-Item Env:DATABASE_URL
+   ```
+
+   Do not run `prisma:seed` against production; the seed script creates development data and credentials.
+5. Deploy the API project and verify `https://<api-domain>/health` returns a healthy database status.
+6. Import the same repository again as the client project and set **Root Directory** to `client`. Add `NEXT_PUBLIC_API_URL` with the API base URL, e.g. `https://tradora-api.vercel.app/api/v1`, for each Vercel environment you will use, then deploy.
+7. Verify sign-up/login and the client/API connection on the deployed frontend. Keep `FRONTEND_URL` in the API project equal to the frontend's exact origin; CORS and Better Auth use this value. Vercel preview URLs have different origins and are not automatically trusted.
+
+Set secrets in Vercel's project environment-variable settings, not in source files or committed `.env` files. Redeploy after changing environment variables. The API's Vercel configuration is in [server/vercel.json](./server/vercel.json).

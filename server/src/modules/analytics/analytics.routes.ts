@@ -3,8 +3,8 @@ import {
   authenticate,
   requireOrg,
   requirePermission,
-} from "../../app/middlewares/auth.middleware";
-import { analyticsController } from "./analytics.controller";
+} from "../../app/middlewares/auth.middleware.js";
+import { analyticsController } from "./analytics.controller.js";
 
 const router = Router();
 router.use(authenticate, requireOrg);

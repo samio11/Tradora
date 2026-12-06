@@ -1,6 +1,6 @@
 import multer from "multer";
-import { AppError } from "../errors/AppError";
-import { isValidDocumentExtension } from "../../shared/helpers/sanitize.helper";
+import { AppError } from "../errors/AppError.js";
+import { isValidDocumentExtension } from "../../shared/helpers/sanitize.helper.js";
 
 const ALLOWED_IMAGE_MIME = new Set([
   "image/jpeg",

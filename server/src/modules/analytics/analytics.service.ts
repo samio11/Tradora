@@ -1,11 +1,11 @@
 import Decimal from "decimal.js";
 import { Prisma, Role } from "@prisma/client";
-import prisma from "../../app/config/prisma";
-import { AppError } from "../../app/errors/AppError";
-import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
-import { getOrgCache, setOrgCache } from "../../integrations/redis/redis.service";
-import { mulMoney, toFixedMoney } from "../../shared/helpers/decimal.helper";
-import { inventoryService } from "../inventory/inventory.service";
+import prisma from "../../app/config/prisma.js";
+import { AppError } from "../../app/errors/AppError.js";
+import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination.js";
+import { getOrgCache, setOrgCache } from "../../integrations/redis/redis.service.js";
+import { mulMoney, toFixedMoney } from "../../shared/helpers/decimal.helper.js";
+import { inventoryService } from "../inventory/inventory.service.js";
 
 const monthKey = (date: Date) =>
   `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;

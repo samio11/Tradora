@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import { catchAsync } from "../../app/utils/catchAsync";
-import { sendResponse } from "../../app/utils/sendResponse";
-import { usersService } from "./users.service";
+import { catchAsync } from "../../app/utils/catchAsync.js";
+import { sendResponse } from "../../app/utils/sendResponse.js";
+import { usersService } from "./users.service.js";
 
 const getProfile = catchAsync(async (req: Request, res: Response) => {
   const profile = await usersService.getProfile(req.authUser!.id);

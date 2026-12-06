@@ -1,4 +1,4 @@
-import { PaginationMeta } from "../../shared/interfaces";
+import { PaginationMeta } from "../../shared/interfaces/index.js";
 
 export interface PaginationOptions {
   page: number;

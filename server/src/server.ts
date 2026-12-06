@@ -1,9 +1,9 @@
 import { Server } from "http";
-import app from "./app";
-import config from "./app/config";
-import { logger } from "./app/config/logger";
-import prisma from "./app/config/prisma";
-import { closeRedis, initRedis } from "./integrations/redis/redis.service";
+import app from "./app.js";
+import config from "./app/config/index.js";
+import { logger } from "./app/config/logger.js";
+import prisma from "./app/config/prisma.js";
+import { closeRedis, initRedis } from "./integrations/redis/redis.service.js";
 
 let server: Server;
 

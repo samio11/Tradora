@@ -3,12 +3,12 @@ import {
   authenticate,
   requireOrg,
   requirePermission,
-} from "../../app/middlewares/auth.middleware";
-import { aiRateLimiter } from "../../app/middlewares/rateLimiter";
-import { uploadDocument } from "../../app/middlewares/upload";
-import { validateRequest } from "../../app/middlewares/validateRequest";
-import { aiAssistantController } from "./ai-assistant.controller";
-import { aiChatSchema, uploadDocumentSchema } from "./ai-assistant.validation";
+} from "../../app/middlewares/auth.middleware.js";
+import { aiRateLimiter } from "../../app/middlewares/rateLimiter.js";
+import { uploadDocument } from "../../app/middlewares/upload.js";
+import { validateRequest } from "../../app/middlewares/validateRequest.js";
+import { aiAssistantController } from "./ai-assistant.controller.js";
+import { aiChatSchema, uploadDocumentSchema } from "./ai-assistant.validation.js";
 
 const router = Router();
 router.use(authenticate, requireOrg);
