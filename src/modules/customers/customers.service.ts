@@ -1,4 +1,4 @@
-import { EntityStatus, Prisma } from "@prisma/client";
+import { EntityStatus, Prisma, Role } from "@prisma/client";
 import prisma from "../../app/config/prisma";
 import { AppError } from "../../app/errors/AppError";
 import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
@@ -31,7 +31,12 @@ const createCustomer = async (
   return customer;
 };
 
-const listCustomers = async (organizationId: string, query: Record<string, unknown>) => {
+const listCustomers = async (
+  organizationId: string,
+  query: Record<string, unknown>,
+  userId?: string,
+  role?: Role
+) => {
   const { page, limit, skip, sortBy, sortOrder, search } = parsePagination(
     query,
     ["createdAt", "updatedAt", "name", "country", "company"]
@@ -40,6 +45,9 @@ const listCustomers = async (organizationId: string, query: Record<string, unkno
   const where: Prisma.CustomerWhereInput = {
     organizationId,
     deletedAt: null,
+    ...(role === "STAFF"
+      ? { salesOrders: { some: { organizationId, assignedToId: userId, deletedAt: null } } }
+      : {}),
     ...(typeof query.country === "string" && query.country
       ? { country: { contains: query.country, mode: "insensitive" } }
       : {}),
@@ -65,21 +73,42 @@ const listCustomers = async (organizationId: string, query: Record<string, unkno
       take: limit,
       orderBy: { [sortBy]: sortOrder },
       include: {
-        _count: { select: { salesOrders: true } },
+        ...(role === "STAFF"
+          ? { _count: { select: { salesOrders: { where: { assignedToId: userId } } } } }
+          : { _count: { select: { salesOrders: true } } }),
       },
     }),
     prisma.customer.count({ where }),
   ]);
 
-  return { items, meta: buildPaginationMeta(page, limit, total) };
+  const visibleItems =
+    role === "STAFF"
+      ? items.map(({ notes, ...customer }) => customer)
+      : items;
+  return { items: visibleItems, meta: buildPaginationMeta(page, limit, total) };
 };
 
-const getCustomerById = async (organizationId: string, id: string) => {
+const getCustomerById = async (
+  organizationId: string,
+  id: string,
+  userId?: string,
+  role?: Role
+) => {
   const customer = await prisma.customer.findFirst({
-    where: { id, organizationId, deletedAt: null },
+    where: {
+      id,
+      organizationId,
+      deletedAt: null,
+      ...(role === "STAFF"
+        ? { salesOrders: { some: { organizationId, assignedToId: userId, deletedAt: null } } }
+        : {}),
+    },
     include: {
       salesOrders: {
-        where: { deletedAt: null },
+        where: {
+          deletedAt: null,
+          ...(role === "STAFF" ? { assignedToId: userId } : {}),
+        },
         orderBy: { orderDate: "desc" },
         take: 25,
         select: {
@@ -97,6 +126,19 @@ const getCustomerById = async (organizationId: string, id: string) => {
   });
 
   if (!customer) throw new AppError(404, "Customer not found");
+
+  if (role === "STAFF" || role === "MANAGER") {
+    const salesOrders = customer.salesOrders.map(
+      ({ paymentStatus, currency, grandTotal, paidAmount, ...order }) => order
+    );
+    if (role === "MANAGER") {
+      return { ...customer, salesOrders };
+    }
+    return {
+      ...customer,
+      salesOrders,
+    };
+  }
 
   const totalOrderValue = addMoney(...customer.salesOrders.map((o) => o.grandTotal));
   const totalPaid = addMoney(...customer.salesOrders.map((o) => o.paidAmount));

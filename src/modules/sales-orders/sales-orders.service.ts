@@ -1,4 +1,4 @@
-import { Currency, PaymentMethod, PaymentStatus, Prisma, SalesOrderStatus } from "@prisma/client";
+import { Currency, PaymentMethod, PaymentStatus, Prisma, Role, SalesOrderStatus } from "@prisma/client";
 import prisma from "../../app/config/prisma";
 import { AppError } from "../../app/errors/AppError";
 import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
@@ -12,6 +12,8 @@ import {
 } from "../../shared/helpers/decimal.helper";
 import { createNotification } from "../../shared/helpers/notification.helper";
 import { generateOrderNumber } from "../../shared/helpers/sanitize.helper";
+import { assertOrganizationAssignee } from "../../shared/helpers/assignment.helper";
+import { ROLE_PERMISSIONS } from "../../shared/constants/rbac";
 import { applyStockDeltaTx } from "../inventory/inventory.service";
 
 const resolvePaymentStatus = (
@@ -28,22 +30,30 @@ const resolvePaymentStatus = (
 const createSalesOrder = async (
   organizationId: string,
   userId: string,
+  memberRole: Role,
   currency: Currency,
   defaultTaxRate: string,
   allowNegativeStock: boolean,
   payload: {
     customerId: string;
     warehouseId: string;
-    status?: "DRAFT" | "CONFIRMED";
+    status?: "DRAFT";
     discountAmount?: number;
     taxRate?: number;
     shippingCost?: number;
     paidAmount?: number;
     paymentMethod?: PaymentMethod;
     notes?: string;
+    assignedToId?: string | null;
     items: Array<{ productId: string; quantity: number; unitPrice: number }>;
   }
 ) => {
+  if (
+    !ROLE_PERMISSIONS[memberRole].has("transaction:write") &&
+    ((payload.paidAmount ?? 0) > 0 || payload.paymentMethod !== undefined)
+  ) {
+    throw new AppError(403, "Recording customer payments requires transaction permission");
+  }
   const [customer, warehouse, products] = await Promise.all([
     prisma.customer.findFirst({
       where: { id: payload.customerId, organizationId, deletedAt: null },
@@ -65,6 +75,7 @@ const createSalesOrder = async (
   if (products.length !== new Set(payload.items.map((i) => i.productId)).size) {
     throw new AppError(404, "One or more products were not found in organization");
   }
+  const assignedToId = await assertOrganizationAssignee(organizationId, payload.assignedToId);
 
   const totals = calculateOrderTotals({
     items: payload.items,
@@ -75,8 +86,8 @@ const createSalesOrder = async (
 
   const paidAmount = toPrismaDecimal(payload.paidAmount ?? 0);
   const paymentStatus = resolvePaymentStatus(paidAmount, totals.grandTotal);
-  const initialStatus: SalesOrderStatus = payload.status ?? "DRAFT";
-  const shouldDeduct = initialStatus === "CONFIRMED";
+  const initialStatus = payload.status ?? "DRAFT";
+  const shouldDeduct = false;
   const orderNumber = generateOrderNumber("SO");
 
   const order = await prisma.$transaction(async (tx) => {
@@ -99,6 +110,7 @@ const createSalesOrder = async (
         stockDeducted: shouldDeduct,
         notes: payload.notes ?? null,
         createdById: userId,
+        assignedToId,
         items: {
           create: payload.items.map((item, idx) => ({
             productId: item.productId,
@@ -168,10 +180,33 @@ const createSalesOrder = async (
   });
 
   await invalidateOrgCache(organizationId, ["analytics", "inventory"]);
+  if (memberRole === "MANAGER") {
+    const {
+      subtotal,
+      discountAmount,
+      taxRate,
+      taxAmount,
+      shippingCost,
+      grandTotal,
+      paidAmount,
+      paymentStatus,
+      items,
+      ...visibleOrder
+    } = order;
+    return {
+      ...visibleOrder,
+      items: items.map(({ unitPrice, totalPrice, ...item }) => item),
+    };
+  }
   return order;
 };
 
-const listSalesOrders = async (organizationId: string, query: Record<string, unknown>) => {
+const listSalesOrders = async (
+  organizationId: string,
+  query: Record<string, unknown>,
+  userId?: string,
+  role?: Role
+) => {
   const { page, limit, skip, sortBy, sortOrder, search } = parsePagination(
     query,
     ["createdAt", "orderDate", "grandTotal", "status"]
@@ -180,6 +215,7 @@ const listSalesOrders = async (organizationId: string, query: Record<string, unk
   const where: Prisma.SalesOrderWhereInput = {
     organizationId,
     deletedAt: null,
+    ...(role === "STAFF" ? { assignedToId: userId } : {}),
     ...(typeof query.status === "string" && query.status
       ? { status: query.status as SalesOrderStatus }
       : {}),
@@ -214,12 +250,26 @@ const listSalesOrders = async (organizationId: string, query: Record<string, unk
     prisma.salesOrder.count({ where }),
   ]);
 
-  return { items, meta: buildPaginationMeta(page, limit, total) };
+  const visibleItems =
+    role === "STAFF" || role === "MANAGER"
+      ? items.map(({ subtotal, discountAmount, taxRate, taxAmount, shippingCost, grandTotal, paidAmount, paymentStatus, ...item }) => item)
+      : items;
+  return { items: visibleItems, meta: buildPaginationMeta(page, limit, total) };
 };
 
-const getSalesOrderById = async (organizationId: string, id: string) => {
+const getSalesOrderById = async (
+  organizationId: string,
+  id: string,
+  userId?: string,
+  role?: Role
+) => {
   const order = await prisma.salesOrder.findFirst({
-    where: { id, organizationId, deletedAt: null },
+    where: {
+      id,
+      organizationId,
+      deletedAt: null,
+      ...(role === "STAFF" ? { assignedToId: userId } : {}),
+    },
     include: {
       organization: {
         select: {
@@ -250,7 +300,36 @@ const getSalesOrderById = async (organizationId: string, id: string) => {
   });
 
   if (!order) throw new AppError(404, "Sales order not found");
-  return order;
+  if (role !== "STAFF" && role !== "MANAGER") return order;
+  const {
+    subtotal,
+    discountAmount,
+    taxRate,
+    taxAmount,
+    shippingCost,
+    grandTotal,
+    paidAmount,
+    paymentStatus,
+    transactions,
+    customer,
+    items,
+    shipments,
+    ...visibleOrder
+  } = order;
+  return {
+    ...visibleOrder,
+    customer: {
+      id: customer.id,
+      name: customer.name,
+      company: customer.company,
+      email: customer.email,
+      phone: customer.phone,
+      city: customer.city,
+      country: customer.country,
+    },
+    items: items.map(({ unitPrice, totalPrice, ...item }) => item),
+    shipments: shipments.map(({ shippingCost: _cost, ...shipment }) => shipment),
+  };
 };
 
 const updateSalesOrder = async (params: {
@@ -258,13 +337,53 @@ const updateSalesOrder = async (params: {
   allowNegativeStock: boolean;
   userId: string;
   id: string;
+  memberRole: Role;
   status?: SalesOrderStatus;
   paymentAmount?: number;
   paymentMethod?: PaymentMethod;
   notes?: string | null;
+  assignedToId?: string | null;
 }) => {
+  if (
+    params.memberRole === "STAFF" &&
+    (params.paymentAmount !== undefined ||
+      params.paymentMethod !== undefined ||
+      params.assignedToId !== undefined)
+  ) {
+    throw new AppError(403, "STAFF cannot change order pricing, payments, or assignments");
+  }
+  if (
+    (params.paymentAmount !== undefined || params.paymentMethod !== undefined) &&
+    !ROLE_PERMISSIONS[params.memberRole].has("transaction:write")
+  ) {
+    throw new AppError(403, "Recording customer payments requires transaction permission");
+  }
+  if (params.memberRole === "STAFF" && params.status && params.status !== "PROCESSING") {
+    throw new AppError(403, "STAFF can update only the processing status of assigned sales orders");
+  }
+  if (
+    params.status === "CONFIRMED" &&
+    !ROLE_PERMISSIONS[params.memberRole].has("order:approve")
+  ) {
+    throw new AppError(403, "Sales order confirmation permission is required");
+  }
+  if (
+    params.status === "CANCELLED" &&
+    !ROLE_PERMISSIONS[params.memberRole].has("order:delete")
+  ) {
+    throw new AppError(403, "Sales order cancellation permission is required");
+  }
+  const assignedToId =
+    params.assignedToId !== undefined
+      ? await assertOrganizationAssignee(params.organizationId, params.assignedToId)
+      : undefined;
   const existing = await prisma.salesOrder.findFirst({
-    where: { id: params.id, organizationId: params.organizationId, deletedAt: null },
+    where: {
+      id: params.id,
+      organizationId: params.organizationId,
+      deletedAt: null,
+      ...(params.memberRole === "STAFF" ? { assignedToId: params.userId } : {}),
+    },
     include: { items: true },
   });
 
@@ -276,6 +395,13 @@ const updateSalesOrder = async (params: {
 
   const nextStatus = params.status ?? existing.status;
   const deductStatuses: SalesOrderStatus[] = ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
+  if (
+    !existing.stockDeducted &&
+    deductStatuses.includes(nextStatus) &&
+    !ROLE_PERMISSIONS[params.memberRole].has("order:approve")
+  ) {
+    throw new AppError(403, "Order confirmation permission is required before stock is committed");
+  }
 
   const updated = await prisma.$transaction(async (tx) => {
     let stockDeducted = existing.stockDeducted;
@@ -349,6 +475,7 @@ const updateSalesOrder = async (params: {
         paidAmount: nextPaidAmount,
         paymentStatus: nextPaymentStatus,
         ...(params.notes !== undefined ? { notes: params.notes } : {}),
+        ...(params.assignedToId !== undefined ? { assignedToId } : {}),
       },
       include: {
         customer: { select: { id: true, name: true } },
@@ -382,6 +509,14 @@ const updateSalesOrder = async (params: {
   });
 
   await invalidateOrgCache(params.organizationId, ["analytics", "inventory"]);
+  if (params.memberRole === "STAFF" || params.memberRole === "MANAGER") {
+    return getSalesOrderById(
+      params.organizationId,
+      params.id,
+      params.userId,
+      params.memberRole
+    );
+  }
   return updated;
 };
 

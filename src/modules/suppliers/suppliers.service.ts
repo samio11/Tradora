@@ -1,4 +1,4 @@
-import { EntityStatus, Prisma } from "@prisma/client";
+import { EntityStatus, Prisma, Role } from "@prisma/client";
 import prisma from "../../app/config/prisma";
 import { AppError } from "../../app/errors/AppError";
 import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
@@ -8,8 +8,15 @@ import { logActivity } from "../../shared/helpers/activity.helper";
 const createSupplier = async (
   organizationId: string,
   userId: string,
+  role: Role,
   payload: Record<string, unknown>
 ) => {
+  if (
+    role === "MANAGER" &&
+    ["paymentTerms", "registrationNumber", "notes"].some((key) => key in payload)
+  ) {
+    throw new AppError(403, "Managers cannot set supplier payment or confidential profile fields");
+  }
   const supplier = await prisma.supplier.create({
     data: {
       ...(payload as Prisma.SupplierUncheckedCreateInput),
@@ -30,7 +37,12 @@ const createSupplier = async (
   return supplier;
 };
 
-const listSuppliers = async (organizationId: string, query: Record<string, unknown>) => {
+const listSuppliers = async (
+  organizationId: string,
+  query: Record<string, unknown>,
+  userId?: string,
+  role?: Role
+) => {
   const { page, limit, skip, sortBy, sortOrder, search } = parsePagination(
     query,
     ["createdAt", "updatedAt", "name", "country", "company"]
@@ -39,6 +51,9 @@ const listSuppliers = async (organizationId: string, query: Record<string, unkno
   const where: Prisma.SupplierWhereInput = {
     organizationId,
     deletedAt: null,
+    ...(role === "STAFF"
+      ? { purchaseOrders: { some: { organizationId, assignedToId: userId, deletedAt: null } } }
+      : {}),
     ...(typeof query.country === "string" && query.country
       ? { country: { contains: query.country, mode: "insensitive" } }
       : {}),
@@ -64,21 +79,42 @@ const listSuppliers = async (organizationId: string, query: Record<string, unkno
       take: limit,
       orderBy: { [sortBy]: sortOrder },
       include: {
-        _count: { select: { purchaseOrders: true } },
+        ...(role === "STAFF"
+          ? { _count: { select: { purchaseOrders: { where: { assignedToId: userId } } } } }
+          : { _count: { select: { purchaseOrders: true } } }),
       },
     }),
     prisma.supplier.count({ where }),
   ]);
 
-  return { items, meta: buildPaginationMeta(page, limit, total) };
+  const visibleItems =
+    role === "STAFF" || role === "MANAGER"
+      ? items.map(({ paymentTerms, registrationNumber, notes, ...supplier }) => supplier)
+      : items;
+  return { items: visibleItems, meta: buildPaginationMeta(page, limit, total) };
 };
 
-const getSupplierById = async (organizationId: string, id: string) => {
+const getSupplierById = async (
+  organizationId: string,
+  id: string,
+  userId?: string,
+  role?: Role
+) => {
   const supplier = await prisma.supplier.findFirst({
-    where: { id, organizationId, deletedAt: null },
+    where: {
+      id,
+      organizationId,
+      deletedAt: null,
+      ...(role === "STAFF"
+        ? { purchaseOrders: { some: { organizationId, assignedToId: userId, deletedAt: null } } }
+        : {}),
+    },
     include: {
       purchaseOrders: {
-        where: { deletedAt: null },
+        where: {
+          deletedAt: null,
+          ...(role === "STAFF" ? { assignedToId: userId } : {}),
+        },
         orderBy: { orderDate: "desc" },
         take: 20,
         select: {
@@ -96,6 +132,21 @@ const getSupplierById = async (organizationId: string, id: string) => {
   if (!supplier) {
     throw new AppError(404, "Supplier not found");
   }
+  if (role === "STAFF" || role === "MANAGER") {
+    const {
+      paymentTerms,
+      registrationNumber,
+      notes,
+      ...visibleSupplier
+    } = supplier;
+    return {
+      ...visibleSupplier,
+      purchaseOrders:
+        role === "STAFF"
+          ? supplier.purchaseOrders.map(({ currency, grandTotal, ...order }) => order)
+          : supplier.purchaseOrders,
+    };
+  }
   return supplier;
 };
 
@@ -103,8 +154,15 @@ const updateSupplier = async (
   organizationId: string,
   userId: string,
   id: string,
-  payload: Record<string, unknown>
+  payload: Record<string, unknown>,
+  role: Role
 ) => {
+  if (
+    role === "MANAGER" &&
+    ["paymentTerms", "registrationNumber", "notes"].some((key) => key in payload)
+  ) {
+    throw new AppError(403, "Managers cannot change supplier payment or confidential profile fields");
+  }
   const existing = await prisma.supplier.findFirst({
     where: { id, organizationId, deletedAt: null },
   });
@@ -126,6 +184,10 @@ const updateSupplier = async (
     entityId: id,
   });
   await invalidateOrgCache(organizationId, ["analytics"]);
+  if (role === "MANAGER") {
+    const { paymentTerms, registrationNumber, notes, ...visibleSupplier } = updated;
+    return visibleSupplier;
+  }
   return updated;
 };
 

@@ -12,6 +12,7 @@ import { salesOrdersRoutes } from "../../modules/sales-orders/sales-orders.route
 import { shipmentsRoutes } from "../../modules/shipments/shipments.routes";
 import { suppliersRoutes } from "../../modules/suppliers/suppliers.routes";
 import { transactionsRoutes } from "../../modules/transactions/transactions.routes";
+import { tasksRoutes } from "../../modules/tasks/tasks.routes";
 import { usersRoutes } from "../../modules/users/users.routes";
 import { warehousesRoutes } from "../../modules/warehouses/warehouses.routes";
 
@@ -31,6 +32,7 @@ const moduleRoutes = [
   { path: "/sales-orders", element: salesOrdersRoutes },
   { path: "/shipments", element: shipmentsRoutes },
   { path: "/transactions", element: transactionsRoutes },
+  { path: "/tasks", element: tasksRoutes },
   { path: "/analytics", element: analyticsRoutes },
   { path: "/ai", element: aiAssistantRoutes },
 ];

@@ -15,10 +15,12 @@ export const ROLE_HIERARCHY: Record<Role, number> = {
 };
 
 export type Permission =
+  | "org:read"
   | "org:update"
   | "org:delete"
   | "org:manage_members"
   | "org:invite"
+  | "team:read"
   | "supplier:read"
   | "supplier:write"
   | "supplier:delete"
@@ -28,30 +30,47 @@ export type Permission =
   | "catalog:read"
   | "catalog:write"
   | "catalog:delete"
+  | "category:write"
   | "warehouse:read"
   | "warehouse:write"
   | "warehouse:delete"
   | "inventory:read"
+  | "inventory:value"
   | "inventory:adjust"
   | "inventory:transfer"
+  | "order:receive"
   | "order:read"
   | "order:write"
+  | "order:update_assigned"
   | "order:approve"
   | "order:delete"
   | "shipment:read"
+  | "shipment:create"
+  | "shipment:update"
+  | "shipment:update_assigned"
   | "shipment:write"
   | "transaction:read"
   | "transaction:write"
+  | "analytics:operational"
+  | "analytics:financial"
   | "analytics:read"
+  | "notification:read"
+  | "notification:manage"
+  | "document:read"
+  | "task:read"
+  | "task:manage"
+  | "task:update_assigned"
   | "ai:chat"
   | "ai:documents_write"
   | "ai:documents_delete";
 
 const ALL_PERMISSIONS: Permission[] = [
+  "org:read",
   "org:update",
   "org:delete",
   "org:manage_members",
   "org:invite",
+  "team:read",
   "supplier:read",
   "supplier:write",
   "supplier:delete",
@@ -61,21 +80,36 @@ const ALL_PERMISSIONS: Permission[] = [
   "catalog:read",
   "catalog:write",
   "catalog:delete",
+  "category:write",
   "warehouse:read",
   "warehouse:write",
   "warehouse:delete",
   "inventory:read",
+  "inventory:value",
   "inventory:adjust",
   "inventory:transfer",
+  "order:receive",
   "order:read",
   "order:write",
+  "order:update_assigned",
   "order:approve",
   "order:delete",
   "shipment:read",
+  "shipment:create",
+  "shipment:update",
+  "shipment:update_assigned",
   "shipment:write",
   "transaction:read",
   "transaction:write",
+  "analytics:operational",
+  "analytics:financial",
   "analytics:read",
+  "notification:read",
+  "notification:manage",
+  "document:read",
+  "task:read",
+  "task:manage",
+  "task:update_assigned",
   "ai:chat",
   "ai:documents_write",
   "ai:documents_delete",
@@ -83,49 +117,51 @@ const ALL_PERMISSIONS: Permission[] = [
 
 export const ROLE_PERMISSIONS: Record<Role, Set<Permission>> = {
   OWNER: new Set(ALL_PERMISSIONS),
-  ADMIN: new Set(ALL_PERMISSIONS.filter((p) => p !== "org:delete")),
+  ADMIN: new Set(ALL_PERMISSIONS.filter((p) => p !== "org:delete" && p !== "ai:chat")),
   MANAGER: new Set([
+    "org:read",
+    "team:read",
     "supplier:read",
     "supplier:write",
-    "supplier:delete",
     "customer:read",
-    "customer:write",
-    "customer:delete",
     "catalog:read",
     "catalog:write",
-    "catalog:delete",
     "warehouse:read",
     "warehouse:write",
     "inventory:read",
+    "inventory:value",
     "inventory:adjust",
     "inventory:transfer",
+    "order:receive",
     "order:read",
     "order:write",
-    "order:approve",
     "shipment:read",
-    "shipment:write",
-    "transaction:read",
-    "transaction:write",
-    "analytics:read",
+    "shipment:create",
+    "shipment:update",
+    "analytics:operational",
+    "notification:read",
+    "document:read",
     "ai:chat",
     "ai:documents_write",
-    "ai:documents_delete",
   ]),
   STAFF: new Set([
+    "org:read",
+    "team:read",
     "supplier:read",
     "customer:read",
-    "customer:write",
     "catalog:read",
     "warehouse:read",
     "inventory:read",
-    "inventory:adjust",
     "order:read",
-    "order:write",
+    "order:receive",
+    "order:update_assigned",
     "shipment:read",
-    "shipment:write",
-    "transaction:read",
-    "analytics:read",
-    "ai:chat",
+    "shipment:update_assigned",
+    "analytics:operational",
+    "notification:read",
+    "document:read",
+    "task:read",
+    "task:update_assigned",
   ]),
 };
 

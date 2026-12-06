@@ -33,7 +33,12 @@ router.post(
 );
 
 // Organization-scoped team endpoints
-router.get("/members", requireOrg, usersController.listMembers);
+router.get(
+  "/members",
+  requireOrg,
+  requirePermission("team:read"),
+  usersController.listMembers
+);
 router.get("/invitations", requireOrg, requirePermission("org:invite"), usersController.listInvitations);
 router.post(
   "/invitations",

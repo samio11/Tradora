@@ -14,7 +14,7 @@ router.use(authenticate, requireOrg);
 router.get("/", requirePermission("inventory:read"), inventoryController.list);
 router.get("/movements", requirePermission("inventory:read"), inventoryController.movements);
 router.get("/alerts", requirePermission("inventory:read"), inventoryController.alerts);
-router.get("/valuation", requirePermission("inventory:read"), inventoryController.valuation);
+router.get("/valuation", requirePermission("inventory:value"), inventoryController.valuation);
 
 router.post(
   "/adjustments",

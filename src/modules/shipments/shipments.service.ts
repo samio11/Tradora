@@ -1,4 +1,4 @@
-import { Prisma, ShipmentStatus } from "@prisma/client";
+import { Prisma, Role, ShipmentStatus } from "@prisma/client";
 import prisma from "../../app/config/prisma";
 import { AppError } from "../../app/errors/AppError";
 import { buildPaginationMeta, parsePagination } from "../../app/utils/pagination";
@@ -7,6 +7,7 @@ import { logActivity } from "../../shared/helpers/activity.helper";
 import { toPrismaDecimal } from "../../shared/helpers/decimal.helper";
 import { createNotification } from "../../shared/helpers/notification.helper";
 import { generateOrderNumber } from "../../shared/helpers/sanitize.helper";
+import { assertOrganizationAssignee } from "../../shared/helpers/assignment.helper";
 
 interface TrackingEvent {
   status: ShipmentStatus;
@@ -26,6 +27,7 @@ const createShipment = async (
     shippingCost?: number;
     estimatedDeliveryDate?: string | null;
     notes?: string;
+    assignedToId?: string | null;
   }
 ) => {
   const [salesOrder, warehouse] = await Promise.all([
@@ -42,6 +44,10 @@ const createShipment = async (
   if (salesOrder.status === "CANCELLED") {
     throw new AppError(400, "Cannot create shipment for a cancelled sales order");
   }
+  const assignedToId = await assertOrganizationAssignee(
+    organizationId,
+    payload.assignedToId ?? salesOrder.assignedToId
+  );
 
   const shipmentNumber = generateOrderNumber("SHP");
   const initialEvents: TrackingEvent[] = [
@@ -69,6 +75,7 @@ const createShipment = async (
         notes: payload.notes ?? null,
         trackingEvents: initialEvents as unknown as Prisma.InputJsonValue,
         createdById: userId,
+        assignedToId,
       },
       include: {
         salesOrder: {
@@ -99,7 +106,12 @@ const createShipment = async (
   return shipment;
 };
 
-const listShipments = async (organizationId: string, query: Record<string, unknown>) => {
+const listShipments = async (
+  organizationId: string,
+  query: Record<string, unknown>,
+  userId?: string,
+  role?: Role
+) => {
   const { page, limit, skip, sortBy, sortOrder, search } = parsePagination(
     query,
     ["createdAt", "estimatedDeliveryDate", "status"]
@@ -109,6 +121,18 @@ const listShipments = async (organizationId: string, query: Record<string, unkno
 
   const where: Prisma.ShipmentWhereInput = {
     organizationId,
+    ...(role === "STAFF"
+      ? {
+          AND: [
+            {
+              OR: [
+                { assignedToId: userId },
+                { salesOrder: { assignedToId: userId } },
+              ],
+            },
+          ],
+        }
+      : {}),
     ...(typeof query.status === "string" && query.status
       ? { status: query.status as ShipmentStatus }
       : {}),
@@ -123,10 +147,24 @@ const listShipments = async (organizationId: string, query: Record<string, unkno
       : {}),
     ...(search
       ? {
-          OR: [
-            { shipmentNumber: { contains: search, mode: "insensitive" } },
-            { trackingNumber: { contains: search, mode: "insensitive" } },
-            { carrier: { contains: search, mode: "insensitive" } },
+          AND: [
+            ...(role === "STAFF"
+              ? [
+                  {
+                    OR: [
+                      { assignedToId: userId },
+                      { salesOrder: { assignedToId: userId } },
+                    ],
+                  },
+                ]
+              : []),
+            {
+              OR: [
+                { shipmentNumber: { contains: search, mode: "insensitive" } },
+                { trackingNumber: { contains: search, mode: "insensitive" } },
+                { carrier: { contains: search, mode: "insensitive" } },
+              ],
+            },
           ],
         }
       : {}),
@@ -152,12 +190,32 @@ const listShipments = async (organizationId: string, query: Record<string, unkno
     prisma.shipment.count({ where }),
   ]);
 
-  return { items, meta: buildPaginationMeta(page, limit, total) };
+  const visibleItems =
+    role === "STAFF" || role === "MANAGER"
+      ? items.map(({ shippingCost, ...item }) => item)
+      : items;
+  return { items: visibleItems, meta: buildPaginationMeta(page, limit, total) };
 };
 
-const getShipmentById = async (organizationId: string, id: string) => {
+const getShipmentById = async (
+  organizationId: string,
+  id: string,
+  userId?: string,
+  role?: Role
+) => {
   const shipment = await prisma.shipment.findFirst({
-    where: { id, organizationId },
+    where: {
+      id,
+      organizationId,
+      ...(role === "STAFF"
+        ? {
+            OR: [
+              { assignedToId: userId },
+              { salesOrder: { assignedToId: userId } },
+            ],
+          }
+        : {}),
+    },
     include: {
       salesOrder: {
         include: {
@@ -170,13 +228,43 @@ const getShipmentById = async (organizationId: string, id: string) => {
   });
 
   if (!shipment) throw new AppError(404, "Shipment not found");
-  return shipment;
+  if (role !== "STAFF" && role !== "MANAGER") return shipment;
+  const { shippingCost, salesOrder, ...visibleShipment } = shipment;
+  const {
+    subtotal,
+    discountAmount,
+    taxRate,
+    taxAmount,
+    shippingCost: orderShippingCost,
+    grandTotal,
+    paidAmount,
+    paymentStatus,
+    customer,
+    items,
+    ...visibleSalesOrder
+  } = salesOrder;
+  return {
+    ...visibleShipment,
+    salesOrder: {
+      ...visibleSalesOrder,
+      customer: {
+        id: customer.id,
+        name: customer.name,
+        city: customer.city,
+        country: customer.country,
+        email: customer.email,
+        phone: customer.phone,
+      },
+      items: items.map(({ unitPrice, totalPrice, ...item }) => item),
+    },
+  };
 };
 
 const updateShipment = async (
   organizationId: string,
   userId: string,
   id: string,
+  memberRole: Role,
   payload: {
     status?: ShipmentStatus;
     carrier?: string;
@@ -185,10 +273,40 @@ const updateShipment = async (
     note?: string;
     estimatedDeliveryDate?: string | null;
     actualDeliveryDate?: string | null;
+    assignedToId?: string | null;
   }
 ) => {
+  if (memberRole === "STAFF") {
+    if (
+      payload.carrier !== undefined ||
+      payload.trackingNumber !== undefined ||
+      payload.estimatedDeliveryDate !== undefined ||
+      payload.actualDeliveryDate !== undefined ||
+      payload.assignedToId !== undefined ||
+      (payload.status !== undefined &&
+        payload.status !== "PENDING" &&
+        payload.status !== "PREPARING")
+    ) {
+      throw new AppError(403, "STAFF can update only preparation details on assigned shipments");
+    }
+  }
+  const assignedToId =
+    payload.assignedToId !== undefined
+      ? await assertOrganizationAssignee(organizationId, payload.assignedToId)
+      : undefined;
   const existing = await prisma.shipment.findFirst({
-    where: { id, organizationId },
+    where: {
+      id,
+      organizationId,
+      ...(memberRole === "STAFF"
+        ? {
+            OR: [
+              { assignedToId: userId },
+              { salesOrder: { assignedToId: userId } },
+            ],
+          }
+        : {}),
+    },
   });
   if (!existing) throw new AppError(404, "Shipment not found");
 
@@ -234,6 +352,7 @@ const updateShipment = async (
             }
           : {}),
         actualDeliveryDate,
+        ...(payload.assignedToId !== undefined ? { assignedToId } : {}),
         trackingEvents: updatedEvents as unknown as Prisma.InputJsonValue,
       },
       include: {

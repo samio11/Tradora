@@ -140,11 +140,17 @@ const uploadDocument = async (
   }
 };
 
-const listDocuments = async (organizationId: string, query: Record<string, unknown>) => {
+const listDocuments = async (
+  organizationId: string,
+  userId: string,
+  memberRole: Role,
+  query: Record<string, unknown>
+) => {
   const { page, limit, skip, search } = parsePagination(query, ["createdAt", "title"]);
 
   const where: Prisma.DocumentWhereInput = {
     organizationId,
+    ...(memberRole === "MANAGER" || memberRole === "STAFF" ? { uploadedById: userId } : {}),
     ...(search
       ? {
           OR: [
@@ -181,9 +187,18 @@ const listDocuments = async (organizationId: string, query: Record<string, unkno
   return { items, meta: buildPaginationMeta(page, limit, total) };
 };
 
-const reprocessDocument = async (organizationId: string, userId: string, id: string) => {
+const reprocessDocument = async (
+  organizationId: string,
+  userId: string,
+  memberRole: Role,
+  id: string
+) => {
   const doc = await prisma.document.findFirst({
-    where: { id, organizationId },
+    where: {
+      id,
+      organizationId,
+      ...(memberRole === "MANAGER" || memberRole === "STAFF" ? { uploadedById: userId } : {}),
+    },
   });
   if (!doc) throw new AppError(404, "Document not found");
   if (!doc.rawText) {
@@ -214,9 +229,18 @@ const reprocessDocument = async (organizationId: string, userId: string, id: str
   return updated;
 };
 
-const deleteDocument = async (organizationId: string, userId: string, id: string) => {
+const deleteDocument = async (
+  organizationId: string,
+  userId: string,
+  memberRole: Role,
+  id: string
+) => {
   const doc = await prisma.document.findFirst({
-    where: { id, organizationId },
+    where: {
+      id,
+      organizationId,
+      ...(memberRole === "MANAGER" || memberRole === "STAFF" ? { uploadedById: userId } : {}),
+    },
   });
   if (!doc) throw new AppError(404, "Document not found");
 
@@ -235,6 +259,8 @@ const deleteDocument = async (organizationId: string, userId: string, id: string
 
 const retrieveRelevantChunks = async (
   organizationId: string,
+  userId: string,
+  memberRole: Role,
   question: string,
   topK = 5
 ): Promise<RetrievedChunk[]> => {
@@ -250,6 +276,7 @@ const retrieveRelevantChunks = async (
        INNER JOIN documents d ON d.id = dc."documentId"
        WHERE dc."organizationId" = $2
          AND d."organizationId" = $2
+         AND ($5::text IS NULL OR d."uploadedById" = $5)
          AND dc.embedding IS NOT NULL
          AND vector_dims(dc.embedding) = $3
        ORDER BY dc.embedding <=> $1::vector
@@ -257,7 +284,8 @@ const retrieveRelevantChunks = async (
       vectorLiteral,
       organizationId,
       queryEmbedding.length,
-      topK
+      topK,
+      memberRole === "MANAGER" || memberRole === "STAFF" ? userId : null
     );
 
     if (rows.length > 0) {
@@ -277,6 +305,9 @@ const retrieveRelevantChunks = async (
   const chunks = await prisma.documentChunk.findMany({
     where: {
       organizationId,
+      ...((memberRole === "MANAGER" || memberRole === "STAFF")
+        ? { document: { uploadedById: userId } }
+        : {}),
       OR: keywords.map((kw) => ({
         content: { contains: kw, mode: "insensitive" },
       })),
@@ -313,6 +344,7 @@ const askAssistant = async (params: {
           id: params.conversationId,
           organizationId: params.organizationId,
           userId: params.userId,
+          createdByRole: params.memberRole,
         },
         include: {
           messages: { orderBy: { createdAt: "asc" }, take: 10 },
@@ -329,6 +361,7 @@ const askAssistant = async (params: {
       data: {
         organizationId: params.organizationId,
         userId: params.userId,
+        createdByRole: params.memberRole,
         title: params.question.slice(0, 80),
       },
       include: { messages: true },
@@ -339,7 +372,9 @@ const askAssistant = async (params: {
   const isCacheableStateless = !params.conversationId;
   const questionHash = crypto
     .createHash("sha256")
-    .update(`${params.memberRole}:${params.question.trim().toLowerCase()}`)
+    .update(
+      `${params.memberRole}:${params.memberRole === "STAFF" || params.memberRole === "MANAGER" ? params.userId : "organization"}:${params.question.trim().toLowerCase()}`
+    )
     .digest("hex");
 
   type CachedAiAnswer = {
@@ -383,9 +418,16 @@ const askAssistant = async (params: {
         params.organizationId,
         params.currency,
         params.memberRole,
+        params.userId,
         intents
       ),
-      retrieveRelevantChunks(params.organizationId, params.question, 5),
+      retrieveRelevantChunks(
+        params.organizationId,
+        params.userId,
+        params.memberRole,
+        params.question,
+        5
+      ),
     ]);
 
     const systemPrompt = [
@@ -508,9 +550,13 @@ const askAssistant = async (params: {
   };
 };
 
-const listConversations = async (organizationId: string, userId: string) => {
+const listConversations = async (
+  organizationId: string,
+  userId: string,
+  memberRole: Role
+) => {
   return prisma.aIConversation.findMany({
-    where: { organizationId, userId },
+    where: { organizationId, userId, createdByRole: memberRole },
     orderBy: { updatedAt: "desc" },
     include: {
       _count: { select: { messages: true } },
@@ -521,10 +567,11 @@ const listConversations = async (organizationId: string, userId: string) => {
 const getConversationById = async (
   organizationId: string,
   userId: string,
+  memberRole: Role,
   id: string
 ) => {
   const conversation = await prisma.aIConversation.findFirst({
-    where: { id, organizationId, userId },
+    where: { id, organizationId, userId, createdByRole: memberRole },
     include: {
       messages: { orderBy: { createdAt: "asc" } },
     },
@@ -537,10 +584,11 @@ const getConversationById = async (
 const deleteConversation = async (
   organizationId: string,
   userId: string,
+  memberRole: Role,
   id: string
 ) => {
   const conversation = await prisma.aIConversation.findFirst({
-    where: { id, organizationId, userId },
+    where: { id, organizationId, userId, createdByRole: memberRole },
   });
   if (!conversation) throw new AppError(404, "Conversation not found");
 

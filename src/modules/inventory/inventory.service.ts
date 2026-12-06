@@ -1,4 +1,4 @@
-import { Prisma, StockMovementType } from "@prisma/client";
+import { Prisma, Role, StockMovementType } from "@prisma/client";
 import Decimal from "decimal.js";
 import prisma from "../../app/config/prisma";
 import { AppError } from "../../app/errors/AppError";
@@ -115,7 +115,12 @@ export const applyStockDeltaTx = async (
   return { inventory, movement, product, warehouse };
 };
 
-const listInventory = async (organizationId: string, query: Record<string, unknown>) => {
+const listInventory = async (
+  organizationId: string,
+  query: Record<string, unknown>,
+  userId?: string,
+  role?: Role
+) => {
   const { page, limit, skip, sortBy, sortOrder, search } = parsePagination(
     query,
     ["updatedAt", "createdAt", "quantity"]
@@ -124,7 +129,10 @@ const listInventory = async (organizationId: string, query: Record<string, unkno
   const where: Prisma.InventoryWhereInput = {
     organizationId,
     product: { deletedAt: null },
-    warehouse: { deletedAt: null },
+    warehouse: {
+      deletedAt: null,
+      ...(role === "STAFF" ? { assignedToId: userId } : {}),
+    },
     ...(typeof query.warehouseId === "string" && query.warehouseId
       ? { warehouseId: query.warehouseId }
       : {}),
@@ -176,7 +184,14 @@ const listInventory = async (organizationId: string, query: Record<string, unkno
     stockValue: toFixedMoney(mulMoney(rec.quantity, rec.product.costPrice)),
   }));
 
-  const items = query.lowStock === "true" ? enriched.filter((r) => r.isLowStock) : enriched;
+  const filtered = query.lowStock === "true" ? enriched.filter((r) => r.isLowStock) : enriched;
+  const items =
+    role === "STAFF"
+      ? filtered.map(({ stockValue, product, ...record }) => {
+          const { costPrice, ...visibleProduct } = product;
+          return { ...record, product: visibleProduct };
+        })
+      : filtered;
   return { items, meta: buildPaginationMeta(page, limit, total) };
 };
 
@@ -292,11 +307,24 @@ const transferStock = async (params: {
   return result;
 };
 
-const listMovements = async (organizationId: string, query: Record<string, unknown>) => {
+const listMovements = async (
+  organizationId: string,
+  query: Record<string, unknown>,
+  userId?: string,
+  role?: Role
+) => {
   const { page, limit, skip } = parsePagination(query, ["createdAt"]);
 
   const where: Prisma.StockMovementWhereInput = {
     organizationId,
+    ...(role === "STAFF"
+      ? {
+          OR: [
+            { warehouse: { assignedToId: userId } },
+            { targetWarehouse: { assignedToId: userId } },
+          ],
+        }
+      : {}),
     ...(typeof query.productId === "string" && query.productId
       ? { productId: query.productId }
       : {}),
@@ -327,12 +355,18 @@ const listMovements = async (organizationId: string, query: Record<string, unkno
   return { items, meta: buildPaginationMeta(page, limit, total) };
 };
 
-const getLowStockAlerts = async (organizationId: string) => {
+const getLowStockAlerts = async (organizationId: string, userId?: string, role?: Role) => {
   const products = await prisma.product.findMany({
     where: { organizationId, deletedAt: null, status: "ACTIVE" },
     include: {
       category: { select: { id: true, name: true } },
       inventories: {
+        where: {
+          warehouse: {
+            deletedAt: null,
+            ...(role === "STAFF" ? { assignedToId: userId } : {}),
+          },
+        },
         include: {
           warehouse: { select: { id: true, name: true, code: true } },
         },
@@ -340,7 +374,7 @@ const getLowStockAlerts = async (organizationId: string) => {
     },
   });
 
-  return products
+  const alerts = products
     .map((p) => {
       const totalStock = p.inventories.reduce((acc, i) => acc + i.quantity, 0);
       return {
@@ -360,6 +394,9 @@ const getLowStockAlerts = async (organizationId: string) => {
       };
     })
     .filter((item) => item.totalStock <= item.minStockLevel);
+  return role === "STAFF"
+    ? alerts.map(({ shortfall, warehouses, ...alert }) => alert)
+    : alerts;
 };
 
 const getInventoryValuation = async (organizationId: string) => {

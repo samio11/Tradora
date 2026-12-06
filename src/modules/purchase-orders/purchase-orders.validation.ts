@@ -4,7 +4,8 @@ export const createPurchaseOrderSchema = z.object({
   body: z.object({
     supplierId: z.string().trim().min(1),
     warehouseId: z.string().trim().min(1),
-    status: z.enum(["DRAFT", "PENDING", "APPROVED", "ORDERED"]).optional(),
+    status: z.enum(["DRAFT", "PENDING"]).optional(),
+    assignedToId: z.string().trim().min(1).optional().nullable(),
     taxRate: z.coerce.number().min(0).max(100).optional(),
     shippingCost: z.coerce.number().min(0).optional(),
     expectedDate: z.string().datetime().optional().nullable(),
@@ -34,6 +35,7 @@ export const updatePurchaseOrderSchema = z.object({
       .optional(),
     expectedDate: z.string().datetime().optional().nullable(),
     notes: z.string().trim().max(1000).optional().nullable(),
+    assignedToId: z.string().trim().min(1).optional().nullable(),
   }),
 });
 

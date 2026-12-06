@@ -39,7 +39,7 @@ router.post(
   validateRequest(uploadDocumentSchema),
   aiAssistantController.uploadDocument
 );
-router.get("/documents", requirePermission("ai:chat"), aiAssistantController.listDocuments);
+router.get("/documents", requirePermission("document:read"), aiAssistantController.listDocuments);
 router.post(
   "/documents/:id/reprocess",
   requirePermission("ai:documents_write"),

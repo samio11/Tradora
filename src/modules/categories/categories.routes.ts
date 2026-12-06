@@ -13,7 +13,7 @@ router.use(authenticate, requireOrg);
 
 router.post(
   "/",
-  requirePermission("catalog:write"),
+  requirePermission("category:write"),
   validateRequest(createCategorySchema),
   categoriesController.create
 );
@@ -21,7 +21,7 @@ router.get("/", requirePermission("catalog:read"), categoriesController.list);
 router.get("/:id", requirePermission("catalog:read"), categoriesController.getOne);
 router.patch(
   "/:id",
-  requirePermission("catalog:write"),
+  requirePermission("category:write"),
   validateRequest(updateCategorySchema),
   categoriesController.update
 );

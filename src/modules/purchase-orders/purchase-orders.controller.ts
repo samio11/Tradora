@@ -21,7 +21,9 @@ const create = catchAsync(async (req: Request, res: Response) => {
 const list = catchAsync(async (req: Request, res: Response) => {
   const result = await purchaseOrdersService.listPurchaseOrders(
     req.organization!.id,
-    req.query as Record<string, unknown>
+    req.query as Record<string, unknown>,
+    req.authUser!.id,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -34,7 +36,9 @@ const list = catchAsync(async (req: Request, res: Response) => {
 const getOne = catchAsync(async (req: Request, res: Response) => {
   const po = await purchaseOrdersService.getPurchaseOrderById(
     req.organization!.id,
-    String(req.params.id)
+    String(req.params.id),
+    req.authUser!.id,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -48,7 +52,8 @@ const update = catchAsync(async (req: Request, res: Response) => {
     req.organization!.id,
     req.authUser!.id,
     String(req.params.id),
-    req.body
+    req.body,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -61,6 +66,7 @@ const receive = catchAsync(async (req: Request, res: Response) => {
   const po = await purchaseOrdersService.receivePurchaseOrder({
     organizationId: req.organization!.id,
     userId: req.authUser!.id,
+    memberRole: req.memberRole!,
     id: String(req.params.id),
     ...req.body,
   });

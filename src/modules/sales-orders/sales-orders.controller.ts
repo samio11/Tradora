@@ -7,6 +7,7 @@ const create = catchAsync(async (req: Request, res: Response) => {
   const so = await salesOrdersService.createSalesOrder(
     req.organization!.id,
     req.authUser!.id,
+    req.memberRole!,
     req.organization!.currency,
     req.organization!.defaultTaxRate,
     req.organization!.allowNegativeStock,
@@ -22,7 +23,9 @@ const create = catchAsync(async (req: Request, res: Response) => {
 const list = catchAsync(async (req: Request, res: Response) => {
   const result = await salesOrdersService.listSalesOrders(
     req.organization!.id,
-    req.query as Record<string, unknown>
+    req.query as Record<string, unknown>,
+    req.authUser!.id,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -35,7 +38,9 @@ const list = catchAsync(async (req: Request, res: Response) => {
 const getOne = catchAsync(async (req: Request, res: Response) => {
   const so = await salesOrdersService.getSalesOrderById(
     req.organization!.id,
-    String(req.params.id)
+    String(req.params.id),
+    req.authUser!.id,
+    req.memberRole!
   );
   sendResponse(res, {
     statusCode: 200,
@@ -49,6 +54,7 @@ const update = catchAsync(async (req: Request, res: Response) => {
     organizationId: req.organization!.id,
     allowNegativeStock: req.organization!.allowNegativeStock,
     userId: req.authUser!.id,
+    memberRole: req.memberRole!,
     id: String(req.params.id),
     ...req.body,
   });

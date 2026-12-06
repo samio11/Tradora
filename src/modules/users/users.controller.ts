@@ -22,7 +22,11 @@ const updateProfile = catchAsync(async (req: Request, res: Response) => {
 });
 
 const listMembers = catchAsync(async (req: Request, res: Response) => {
-  const members = await usersService.listOrgMembers(req.organization!.id);
+  const members = await usersService.listOrgMembers(
+    req.organization!.id,
+    req.authUser!.id,
+    req.memberRole!
+  );
   sendResponse(res, {
     statusCode: 200,
     message: "Team members fetched",
@@ -38,6 +42,7 @@ const inviteMember = catchAsync(async (req: Request, res: Response) => {
     inviterName: req.authUser!.name,
     email: req.body.email,
     role: req.body.role,
+    actorRole: req.memberRole!,
   });
   sendResponse(res, {
     statusCode: 201,
