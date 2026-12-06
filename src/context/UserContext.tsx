@@ -1,39 +1,78 @@
 "use client";
-import { userInfo } from "@/services/Auth/auth.service";
-import { createContext, useContext, useEffect, useState } from "react";
 
-interface IUserContext {
-  user: any;
-  setUser: React.Dispatch<React.SetStateAction<any>>;
+import React, { createContext, useContext, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { OrgRole } from "@/lib/constants";
+import { useGetMeQuery } from "@/store/api/tradoraApi";
+import { setActiveOrgContext } from "@/store/slices/appSlice";
+import { RootState } from "@/store/store";
+import { AuthUser, Organization, OrganizationMembership } from "@/types";
+
+interface UserContextValue {
+  user: AuthUser | null;
+  activeOrganization: Organization | null;
+  organizations: OrganizationMembership[];
+  memberRole: OrgRole | null;
   isLoading: boolean;
-  setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  isError: boolean;
+  refetchUser: () => void;
 }
 
-const UserContext = createContext<IUserContext | undefined>(undefined);
-const UserProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const handleUser = async () => {
-    const userData = await userInfo();
-    setUser(userData);
-    setIsLoading(false);
-  };
+const UserContext = createContext<UserContextValue | undefined>(undefined);
+
+export default function UserProvider({ children }: { children: React.ReactNode }) {
+  const dispatch = useDispatch();
+  const activeOrgIdInStore = useSelector((s: RootState) => s.app.activeOrganizationId);
+  const { data, isLoading, isError, refetch } = useGetMeQuery(undefined, {
+    refetchOnFocus: false,
+  });
+
+  const user = data?.data?.user ?? null;
+  const organizations = data?.data?.organizations ?? [];
+
+  const resolvedMembership =
+    organizations.find((m) => m.organization.id === activeOrgIdInStore) ??
+    organizations.find((m) => m.organization.id === data?.data?.activeOrganization?.id) ??
+    organizations[0] ??
+    null;
+
+  const activeOrganization = resolvedMembership?.organization ?? null;
+  const memberRole = resolvedMembership?.role ?? null;
+
   useEffect(() => {
-    handleUser();
-  }, []);
+    if (activeOrganization && activeOrganization.id !== activeOrgIdInStore) {
+      dispatch(
+        setActiveOrgContext({
+          organizationId: activeOrganization.id,
+          role: memberRole,
+        })
+      );
+    } else if (!isLoading && !user && activeOrgIdInStore) {
+      dispatch(setActiveOrgContext({ organizationId: null, role: null }));
+    }
+  }, [activeOrganization, activeOrgIdInStore, dispatch, isLoading, memberRole, user]);
+
   return (
-    <UserContext.Provider value={{ user, setUser, isLoading, setIsLoading }}>
+    <UserContext.Provider
+      value={{
+        user,
+        activeOrganization,
+        organizations,
+        memberRole,
+        isLoading,
+        isError,
+        refetchUser: refetch,
+      }}
+    >
       {children}
     </UserContext.Provider>
   );
-};
+}
 
 export const useUser = () => {
-  const context = useContext(UserContext);
-  if (context === undefined) {
-    throw new Error("Context Cant use without Provider");
+  const ctx = useContext(UserContext);
+  if (!ctx) {
+    throw new Error("useUser must be used within UserProvider");
   }
-  return context;
+  return ctx;
 };
-
-export default UserProvider;

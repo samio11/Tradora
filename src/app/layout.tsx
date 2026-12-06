@@ -1,42 +1,52 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import Provider from "@/provider/Provider";
+import { Inter, Noto_Sans_Bengali } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
+import Provider from "@/provider/Provider";
+import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const notoSansBengali = Noto_Sans_Bengali({
+  variable: "--font-noto-bengali",
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Cartify",
-  description: "E-commerce site",
+  title: "Tradora — AI-Powered Supply Chain Management SaaS",
+  description:
+    "Multi-tenant supply chain management platform for businesses in Bangladesh and the United States.",
   icons: {
-    icon: "D_logo.svg",
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
   return (
-    <Provider>
-      <html lang="en">
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        >
-          {children}
-          <Toaster richColors />
-        </body>
-      </html>
-    </Provider>
+    <html lang={locale} suppressHydrationWarning>
+      <body className={`${inter.variable} ${notoSansBengali.variable} antialiased`}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <Provider>
+            {children}
+            <Toaster richColors position="top-right" />
+          </Provider>
+        </NextIntlClientProvider>
+      </body>
+    </html>
   );
 }
