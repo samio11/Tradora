@@ -346,15 +346,15 @@ export default function AnalyticsPage() {
                 <YAxis fontSize={12} tickLine={false} axisLine={false} width={48} />
                 <Tooltip
                   contentStyle={{
-                    borderRadius: 12,
+                    borderRadius: 8,
                     border: "1px solid var(--border)",
                     fontSize: 12,
                     background: "var(--card)",
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="costValue" name="Cost Value" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="retailValue" name="Retail Value" fill="#14B8A6" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="costValue" name="Cost Value" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="retailValue" name="Retail Value" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -383,13 +383,13 @@ export default function AnalyticsPage() {
                 <YAxis fontSize={12} tickLine={false} axisLine={false} width={48} />
                 <Tooltip
                   contentStyle={{
-                    borderRadius: 12,
+                    borderRadius: 8,
                     border: "1px solid var(--border)",
                     fontSize: 12,
                     background: "var(--card)",
                   }}
                 />
-                <Bar dataKey="spend" name="Total Spend" fill="#16A34A" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="spend" name="Total Spend" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -457,7 +457,7 @@ export default function AnalyticsPage() {
             activities.map((act) => (
               <div
                 key={act.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-background p-2.5"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background p-2.5"
               >
                 <div>
                   <p className="font-medium">{act.action.replace(/_/g, " ")}</p>

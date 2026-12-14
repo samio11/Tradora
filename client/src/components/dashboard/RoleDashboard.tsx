@@ -28,7 +28,14 @@ import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatCurrency } from "@/lib/constants";
 
-const PIE_COLORS = ["#2563EB", "#14B8A6", "#F59E0B", "#16A34A", "#DC2626", "#64748B"];
+const PIE_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--muted-foreground)",
+];
 
 type Dict = Record<string, unknown>;
 
@@ -57,7 +64,7 @@ function Row({
   status?: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-background p-2.5">
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-2.5">
       <div className="min-w-0">
         <p className="truncate text-xs font-medium">{title}</p>
         {subtitle && <p className="truncate text-[11px] text-muted-foreground">{subtitle}</p>}
@@ -86,7 +93,7 @@ function StatusPie({ data, empty }: { data: Dict[]; empty: string }) {
             <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
           ))}
         </Pie>
-        <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }} />
+        <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid var(--border)", fontSize: 12 }} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
       </PieChart>
     </ResponsiveContainer>
@@ -213,8 +220,8 @@ function ManagerView({
                 <CartesianGrid strokeDasharray="3 3" opacity={0.2} vertical={false} />
                 <XAxis dataKey="warehouse" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis fontSize={12} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }} />
-                <Bar dataKey="units" name="Units" fill="#14B8A6" radius={[4, 4, 0, 0]} />
+                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid var(--border)", fontSize: 12 }} />
+                <Bar dataKey="units" name="Units" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -273,7 +280,7 @@ function ManagerView({
             <Row title="Delayed shipments" trailing={<span className="num text-xs font-semibold text-destructive">{num(alerts.delayedShipments)}</span>} />
             <Row title="Pending deliveries" trailing={<span className="num text-xs font-semibold">{num(alerts.pendingDeliveries)}</span>} />
             <Row title="Inventory transfers" trailing={<span className="num text-xs font-semibold">{asArr(alerts.inventoryTransferRequests).length}</span>} />
-            {alertRows.length > 0 && <div className="my-2 border-t border-border/70" />}
+            {alertRows.length > 0 && <div className="my-2 border-t border-border" />}
             {alertRows.map((item) => (
               <Row key={item.id} title={item.title} subtitle={item.subtitle} status={item.status} />
             ))}
@@ -390,19 +397,19 @@ function StaffView({
         <SectionCard title="My Shipments" bodyClassName="p-4">
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-lg border border-border/70 bg-background p-2.5">
+              <div className="rounded-lg border border-border bg-background p-2.5">
                 <p className="text-[11px] text-muted-foreground">Pending deliveries</p>
                 <p className="num text-lg font-semibold">{num(shipmentOverview.pendingDeliveries)}</p>
               </div>
-              <div className="rounded-lg border border-border/70 bg-background p-2.5">
+              <div className="rounded-lg border border-border bg-background p-2.5">
                 <p className="text-[11px] text-muted-foreground">Being prepared</p>
                 <p className="num text-lg font-semibold">{num(shipmentOverview.preparing)}</p>
               </div>
-              <div className="rounded-lg border border-border/70 bg-background p-2.5">
+              <div className="rounded-lg border border-border bg-background p-2.5">
                 <p className="text-[11px] text-muted-foreground">In transit</p>
                 <p className="num text-lg font-semibold">{num(shipmentOverview.inTransit)}</p>
               </div>
-              <div className="rounded-lg border border-border/70 bg-background p-2.5">
+              <div className="rounded-lg border border-border bg-background p-2.5">
                 <p className="text-[11px] text-muted-foreground">Assigned shipments</p>
                 <p className="num text-lg font-semibold">{num(shipmentOverview.assigned)}</p>
               </div>

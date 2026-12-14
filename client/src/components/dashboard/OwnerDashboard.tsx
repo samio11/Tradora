@@ -45,7 +45,14 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/lib/constants";
 
-const PIE_COLORS = ["#2563EB", "#14B8A6", "#F59E0B", "#16A34A", "#DC2626", "#64748B"];
+const PIE_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--muted-foreground)",
+];
 
 interface OwnerDashboardProps {
   payload: Record<string, unknown> | undefined;
@@ -131,7 +138,7 @@ const DetailRow = ({
   trailing?: React.ReactNode;
   status?: string;
 }) => (
-  <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-background p-2.5">
+  <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-background p-2.5">
     <div className="min-w-0">
       <p className="truncate text-xs font-medium">{title}</p>
       {subtitle && <p className="truncate text-[11px] text-muted-foreground">{subtitle}</p>}
@@ -295,10 +302,10 @@ export function OwnerDashboard({
                       <CartesianGrid strokeDasharray="3 3" opacity={0.2} vertical={false} />
                       <XAxis dataKey="month" fontSize={12} tickLine={false} axisLine={false} />
                       <YAxis fontSize={12} tickLine={false} axisLine={false} />
-                      <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }} />
+                      <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid var(--border)", fontSize: 12 }} />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
-                      <Bar dataKey="revenue" name="Revenue" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="expenses" name="Expenses" fill="#DC2626" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="revenue" name="Revenue" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="expenses" name="Expenses" fill="var(--destructive)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -322,7 +329,7 @@ export function OwnerDashboard({
                       </thead>
                       <tbody>
                         {finance?.monthlySummary.map((row) => (
-                          <tr key={row.month} className="border-t border-border/60">
+                          <tr key={row.month} className="border-t border-border">
                             <td className="px-4 py-2 font-medium">{row.month}</td>
                             <td className="num px-4 py-2 text-right text-success">{formatCurrency(row.revenue, currency)}</td>
                             <td className="num px-4 py-2 text-right text-destructive">{formatCurrency(row.expenses, currency)}</td>
@@ -352,10 +359,10 @@ export function OwnerDashboard({
                       <CartesianGrid strokeDasharray="3 3" opacity={0.2} vertical={false} />
                       <XAxis dataKey="month" fontSize={12} tickLine={false} axisLine={false} />
                       <YAxis fontSize={12} tickLine={false} axisLine={false} />
-                      <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }} />
+                      <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid var(--border)", fontSize: 12 }} />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
-                      <Line type="monotone" dataKey="sales" name="Sales" stroke="#16A34A" strokeWidth={2} dot={false} />
-                      <Line type="monotone" dataKey="purchases" name="Purchases" stroke="#F59E0B" strokeWidth={2} dot={false} />
+                      <Line type="monotone" dataKey="sales" name="Sales" stroke="var(--success)" strokeWidth={2} dot={false} />
+                      <Line type="monotone" dataKey="purchases" name="Purchases" stroke="var(--chart-3)" strokeWidth={2} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 )}
@@ -376,7 +383,7 @@ export function OwnerDashboard({
                           <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }} />
+                      <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid var(--border)", fontSize: 12 }} />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
                     </PieChart>
                   </ResponsiveContainer>
@@ -398,7 +405,7 @@ export function OwnerDashboard({
                           <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }} />
+                      <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid var(--border)", fontSize: 12 }} />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
                     </PieChart>
                   </ResponsiveContainer>
@@ -599,7 +606,7 @@ export function OwnerDashboard({
                       </thead>
                       <tbody>
                         {organization?.teamMemberActivity.map((m) => (
-                          <tr key={m.userId} className="border-t border-border/60">
+                          <tr key={m.userId} className="border-t border-border">
                             <td className="px-4 py-2">
                               <p className="font-medium">{m.name}</p>
                               <p className="text-[11px] text-muted-foreground">{m.email}</p>

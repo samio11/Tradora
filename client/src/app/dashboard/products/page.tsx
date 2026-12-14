@@ -299,7 +299,7 @@ export default function ProductsPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-3 shadow-xs sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-xs sm:flex-row sm:items-center">
         <div className="relative flex-1 sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -510,7 +510,7 @@ export default function ProductsPage() {
               </div>
               <div className="space-y-2 sm:col-span-2">
                 <Label>Product Images (up to 5)</Label>
-                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-border/80 p-4 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/[0.03]">
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-border p-4 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/[0.03]">
                   <ImagePlus className="h-4 w-4" />
                   <span>
                     {retainedImages.length + imageFiles.length < 5

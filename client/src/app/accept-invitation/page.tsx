@@ -45,7 +45,7 @@ function AcceptInvitationInner() {
         </div>
       ) : !user ? (
         <div className="space-y-4 text-sm text-muted-foreground">
-          <div className="flex items-start gap-2.5 rounded-xl border border-border/70 bg-muted/40 p-3.5">
+          <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted/40 p-3.5">
             <MailPlus className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <p>Sign in with the invited email address to accept this invitation.</p>
           </div>

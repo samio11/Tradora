@@ -230,7 +230,7 @@ export default function AiAssistantPage() {
 
       <div className="grid gap-4 lg:grid-cols-12">
         {/* Conversation History Sidebar */}
-        <div className="flex max-h-[680px] flex-col overflow-hidden rounded-xl border border-border/70 bg-card p-3 shadow-xs lg:col-span-3">
+        <div className="flex max-h-[680px] flex-col overflow-hidden rounded-xl border border-border bg-card p-3 shadow-xs lg:col-span-3">
           <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             {t("conversations")}
           </p>
@@ -280,8 +280,8 @@ export default function AiAssistantPage() {
         </div>
 
         {/* Main Chat Area */}
-        <div className="flex h-[680px] flex-col overflow-hidden rounded-xl border border-border/70 bg-card shadow-xs lg:col-span-9">
-          <div className="relative flex items-center justify-between overflow-hidden border-b border-border/70 px-4 py-3">
+        <div className="flex h-[680px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs lg:col-span-9">
+          <div className="relative flex items-center justify-between overflow-hidden border-b border-border px-4 py-3">
             <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-primary/10 blur-3xl" />
             <div className="relative flex items-center gap-2.5">
               <div className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-white shadow-sm">
@@ -328,7 +328,7 @@ export default function AiAssistantPage() {
                       key={q}
                       type="button"
                       onClick={() => void sendQuestion(q)}
-                      className="rounded-xl border border-border/70 bg-background p-3 text-left text-xs transition hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/[0.03] hover:shadow-sm"
+                      className="rounded-xl border border-border bg-background p-3 text-left text-xs transition hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/[0.03] hover:shadow-sm"
                     >
                       {q}
                     </button>

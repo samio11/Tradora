@@ -2,6 +2,8 @@ context.md
 Procedure.md 
 requirment.txt 
 Text.md
+dashboard.txt
+VERCEL_DEPLOYMENT_STEPS.txt
 
 # Dependencies & Build Outputs
 node_modules/

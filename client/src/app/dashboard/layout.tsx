@@ -45,9 +45,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (routeDenied) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
-        <div className="surface-glow w-full max-w-md rounded-2xl border border-border/70 bg-card p-8 text-center shadow-xl">
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-warning/10 text-warning ring-1 ring-inset ring-warning/20">
-            <ShieldX className="h-7 w-7" />
+        <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-sm">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-lg bg-warning/10 text-warning">
+            <ShieldX className="h-6 w-6" />
           </div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-warning">
             {memberRole ? `${memberRole} access` : "Access restricted"}
@@ -76,9 +76,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <TopBar />
         <main className="flex-1 p-4 sm:p-6 lg:p-7">
           {needsOrg ? (
-            <div className="surface-glow mx-auto mt-12 max-w-md rounded-2xl border border-border/70 bg-card p-8 text-center shadow-lg">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-md">
-                <Building2 className="h-7 w-7" />
+            <div className="mx-auto mt-12 max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-sm">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Building2 className="h-6 w-6" />
               </div>
               <h2 className="text-lg font-semibold tracking-tight">{tCommon("selectOrgPrompt")}</h2>
               <p className="mt-1.5 text-sm text-muted-foreground">

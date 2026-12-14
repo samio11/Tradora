@@ -79,17 +79,19 @@ app.get("/", (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     message: "Tradora Supply Chain SaaS API is running",
-    docsUrl: "/api/docs",
+    ...(config.NODE_ENV !== "production" ? { docsUrl: "/api/docs" } : {}),
     apiBaseUrl: "/api/v1",
   });
 });
 
-// Swagger OpenAPI Documentation
-app.get("/api/docs.json", (_req: Request, res: Response) => {
-  res.setHeader("Content-Type", "application/json");
-  res.send(swaggerSpec);
-});
-app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+// Swagger OpenAPI Documentation — disabled in production to prevent information disclosure
+if (config.NODE_ENV !== "production") {
+  app.get("/api/docs.json", (_req: Request, res: Response) => {
+    res.setHeader("Content-Type", "application/json");
+    res.send(swaggerSpec);
+  });
+  app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+}
 
 // Feature routes
 app.use("/api/v1", rootRouter);

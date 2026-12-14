@@ -39,12 +39,11 @@ export function StatCard({
   return (
     <Card
       className={cn(
-        "group relative overflow-hidden border-border/70 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md",
+        "group border-border shadow-xs transition-[border-color,box-shadow] duration-150 ease-out hover:border-border-strong hover:shadow-sm",
         className
       )}
     >
-      <div className="pointer-events-none absolute -right-6 -top-8 h-24 w-24 rounded-full bg-primary/5 opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100" />
-      <CardContent className="relative flex items-start justify-between gap-3 p-4">
+      <CardContent className="flex items-start justify-between gap-3 p-4">
         <div className="min-w-0 space-y-1.5">
           <p className="truncate text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             {label}
@@ -78,7 +77,7 @@ export function StatCard({
         {icon && (
           <div
             className={cn(
-              "grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 ring-inset transition-transform duration-300 group-hover:scale-105 [&_svg]:h-5 [&_svg]:w-5",
+              "grid h-9 w-9 shrink-0 place-items-center rounded-lg [&_svg]:h-4 [&_svg]:w-4",
               TONES[tone]
             )}
           >

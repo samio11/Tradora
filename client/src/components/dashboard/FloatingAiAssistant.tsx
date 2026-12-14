@@ -64,7 +64,7 @@ export function FloatingAiAssistant() {
         <Button
           onClick={() => dispatch(setAiDrawerOpen(true))}
           size="lg"
-          className="h-13 gap-2 rounded-full px-5 shadow-lg shadow-primary/25 transition-transform hover:scale-[1.03]"
+          className="h-13 gap-2 rounded-full px-5 shadow-md transition-colors duration-150"
           aria-label={t("floatingTitle")}
         >
           <span className="relative flex items-center">
@@ -74,11 +74,10 @@ export function FloatingAiAssistant() {
           <span className="hidden text-sm font-semibold sm:inline">{t("floatingTitle")}</span>
         </Button>
       ) : (
-        <div className="animate-fade-up flex h-[540px] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-2xl sm:w-[420px]">
-          <div className="relative flex items-center justify-between overflow-hidden bg-gradient-to-br from-primary to-primary-dark px-4 py-3.5 text-primary-foreground">
-            <div className="pointer-events-none absolute -right-6 -top-8 size-24 rounded-full bg-white/10 blur-xl" />
+        <div className="animate-fade-up flex h-[540px] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-lg sm:w-[420px]">
+          <div className="relative flex items-center justify-between overflow-hidden bg-primary px-4 py-3.5 text-primary-foreground">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-white/15">
+              <span className="flex size-8 items-center justify-center rounded-md bg-white/15">
                 <Sparkles className="h-4 w-4" />
               </span>
               <div className="flex flex-col">
@@ -123,7 +122,7 @@ export function FloatingAiAssistant() {
                     key={q}
                     type="button"
                     onClick={() => void sendQuestion(q)}
-                    className="group block w-full rounded-xl border border-border/70 bg-card p-3 text-left text-xs shadow-xs transition-all hover:border-primary/50 hover:shadow-sm"
+                    className="group block w-full rounded-lg border border-border bg-card p-3 text-left text-xs shadow-xs transition-colors duration-150 hover:border-border-strong"
                   >
                     <span className="flex items-start gap-2">
                       <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/70" />
@@ -136,17 +135,17 @@ export function FloatingAiAssistant() {
               messages.map((m, idx) => (
                 <div
                   key={idx}
-                  className={`rounded-2xl p-3 shadow-xs ${
+                  className={`rounded-lg p-3 shadow-xs ${
                     m.role === "USER"
                       ? "ml-8 bg-primary text-primary-foreground"
-                      : "mr-4 border border-border/70 bg-card text-foreground"
+                      : "mr-4 border border-border bg-card text-foreground"
                   }`}
                 >
                   <div className="prose prose-xs dark:prose-invert max-w-none">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
                   </div>
                   {m.sources && m.sources.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1 border-t border-border/60 pt-2">
+                    <div className="mt-2 flex flex-wrap gap-1 border-t border-border pt-2">
                       {m.sources.map((s, sIdx) => (
                         <Badge key={sIdx} variant="outline" className="text-[10px]">
                           {s.type === "database"
@@ -160,7 +159,7 @@ export function FloatingAiAssistant() {
               ))
             )}
             {isLoading && (
-              <div className="flex items-center gap-2 rounded-full border border-border/70 bg-card px-3 py-2 text-xs text-muted-foreground shadow-xs">
+              <div className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground shadow-xs">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
                 <span>{t("thinking")}</span>
               </div>
@@ -172,18 +171,18 @@ export function FloatingAiAssistant() {
               e.preventDefault();
               void sendQuestion(question);
             }}
-            className="flex items-center gap-2 border-t border-border/70 bg-card p-2.5"
+            className="flex items-center gap-2 border-t border-border bg-card p-2.5"
           >
             <Input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={t("placeholder")}
-              className="h-10 rounded-xl text-xs"
+              className="h-10 rounded-md text-xs"
             />
             <Button
               type="submit"
               size="icon"
-              className="size-10 shrink-0 rounded-xl"
+              className="size-10 shrink-0 rounded-md"
               disabled={isLoading}
             >
               <Send className="h-4 w-4" />

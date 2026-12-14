@@ -1,0 +1,48 @@
+<svg width="64" height="64" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tradora">
+  <defs>
+    <linearGradient id="tradora-mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ea580c" />
+      <stop offset="1" stop-color="#9a3412" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="url(#tradora-mark)" />
+
+  <!-- motion ticks -->
+  <g fill="#fff7ed" opacity="0.42">
+    <rect x="1.3" y="12.9" width="3.1" height="1.1" rx="0.55" />
+    <rect x="0.9" y="15.6" width="3.7" height="1.1" rx="0.55" />
+  </g>
+
+  <g stroke="#7c2d12" stroke-opacity="0.35" stroke-width="0.5" stroke-linejoin="round">
+    <!-- container -->
+    <rect x="5.5" y="9.6" width="13.6" height="8.6" rx="1.2" fill="#fff7ed" />
+    <!-- cab -->
+    <path
+      d="M19.3 18.2 L19.3 13 Q19.3 12.6 19.7 12.6 L23.2 12.6 L26.5 15.7 L26.5 18.2 Z"
+      fill="#fff7ed"
+    />
+  </g>
+
+  <!-- container seams -->
+  <g stroke="#c2410c" stroke-opacity="0.42" stroke-width="0.7" stroke-linecap="round">
+    <line x1="10" y1="10.4" x2="10" y2="17.4" />
+    <line x1="14.6" y1="10.4" x2="14.6" y2="17.4" />
+  </g>
+
+  <!-- cab window -->
+  <path d="M23.6 13.1 L25.9 15.4 L23.6 15.4 Z" fill="#14b8a6" />
+
+  <!-- chassis + wheels -->
+  <rect x="8" y="18.1" width="17.2" height="1.2" rx="0.5" fill="#7c2d12" opacity="0.42" />
+  <g fill="#6b2410">
+    <circle cx="11.5" cy="19.6" r="2.5" />
+    <circle cx="24.5" cy="19.6" r="2.5" />
+  </g>
+  <g fill="#fff7ed" fill-opacity="0.92">
+    <circle cx="11.5" cy="19.6" r="1" />
+    <circle cx="24.5" cy="19.6" r="1" />
+  </g>
+
+  <!-- ground line -->
+  <rect x="5.5" y="22.4" width="21" height="1" rx="0.5" fill="#fff7ed" opacity="0.16" />
+</svg>

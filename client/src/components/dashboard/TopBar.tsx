@@ -68,7 +68,7 @@ export function TopBar() {
   };
 
   return (
-    <header className="no-print sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-card/80 px-3 backdrop-blur-xl sm:px-5">
+    <header className="no-print sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card/85 px-3 backdrop-blur-md sm:px-5">
       <div className="flex min-w-0 items-center gap-2.5">
         <SidebarTrigger className="size-8 text-muted-foreground hover:text-foreground" />
         <div className="hidden h-5 w-px bg-border sm:block" />
@@ -78,7 +78,7 @@ export function TopBar() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-9 max-w-[240px] gap-2 rounded-lg border border-border/70 bg-card px-2.5 text-xs font-medium shadow-xs hover:border-primary/40 hover:bg-card"
+                className="h-9 max-w-[240px] gap-2 rounded-md border border-border bg-card px-2.5 text-xs font-medium shadow-xs hover:border-border-strong hover:bg-card"
               >
                 <Building2 className="h-3.5 w-3.5 shrink-0 text-primary" />
                 <span className="truncate">{activeOrganization?.name ?? tCommon("switchOrg")}</span>
@@ -138,7 +138,7 @@ export function TopBar() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative size-9 rounded-lg border border-border/70 bg-card shadow-xs hover:border-primary/40"
+          className="relative size-9 rounded-md border border-border bg-card shadow-xs hover:border-border-strong"
           asChild
         >
           <Link href="/dashboard/notifications" aria-label="Notifications">
@@ -156,7 +156,7 @@ export function TopBar() {
             <Button
               variant="ghost"
               size="sm"
-              className="h-9 gap-2 rounded-lg border border-border/70 bg-card px-2 pl-1.5 text-xs shadow-xs hover:border-primary/40"
+              className="h-9 gap-2 rounded-md border border-border bg-card px-2 pl-1.5 text-xs shadow-xs hover:border-border-strong"
             >
               <UserAvatar
                 name={user?.name}
@@ -174,7 +174,7 @@ export function TopBar() {
                 <UserAvatar
                   name={user?.name}
                   src={user?.image}
-                  className="size-9 rounded-xl text-sm"
+                  className="size-9 rounded-lg text-sm"
                 />
                 <div className="flex min-w-0 flex-col">
                   <p className="truncate text-xs font-semibold">{user?.name}</p>

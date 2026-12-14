@@ -100,7 +100,7 @@ export default function SIngleImageUploader({
         className={`relative overflow-hidden rounded-2xl border border-dashed transition-colors ${
           isDragging
             ? "border-primary bg-primary/5"
-            : "border-border/80 bg-muted/20 hover:border-primary/40"
+            : "border-border bg-muted/20 hover:border-primary/40"
         }`}
       >
         <input
@@ -114,7 +114,7 @@ export default function SIngleImageUploader({
         />
 
         <div className="flex flex-col items-center gap-3 p-4 sm:flex-row sm:items-center">
-          <div className="relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
+          <div className="relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             {previewUrl && !previewFailed ? (
               <img
                 src={previewUrl}

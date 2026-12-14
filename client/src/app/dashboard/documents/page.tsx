@@ -198,7 +198,7 @@ export default function DocumentsPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-3 shadow-xs sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-xs sm:flex-row sm:items-center">
         <div className="relative w-full sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -257,7 +257,7 @@ export default function DocumentsPage() {
             </div>
             <div className="space-y-1.5">
               <Label>File (PDF, DOCX, TXT, CSV — max 10MB) *</Label>
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border/80 p-6 text-center transition hover:border-primary/50 hover:bg-primary/[0.03]">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border p-6 text-center transition hover:border-primary/50 hover:bg-primary/[0.03]">
                 <span className="mb-2 grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
                   <Upload className="h-5 w-5" />
                 </span>
