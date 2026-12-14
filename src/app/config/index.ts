@@ -85,6 +85,26 @@ if (!parsed.success) {
   throw new Error("Environment validation failed");
 }
 
+// Fail fast in production if insecure development defaults are still in place.
+if (parsed.data.NODE_ENV === "production") {
+  const insecure: string[] = [];
+  if (parsed.data.BETTER_AUTH_SECRET === "tradora-dev-better-auth-secret-change-in-production") {
+    insecure.push("BETTER_AUTH_SECRET");
+  }
+  if (parsed.data.DATABASE_URL.includes("postgres:postgres@")) {
+    insecure.push("DATABASE_URL");
+  }
+  if (parsed.data.SUPER_ADMIN_PASSWORD === "Tradora@123") {
+    insecure.push("SUPER_ADMIN_PASSWORD");
+  }
+  if (insecure.length > 0) {
+    throw new Error(
+      `Refusing to start in production with insecure defaults for: ${insecure.join(", ")}. ` +
+        "Set strong values via environment variables."
+    );
+  }
+}
+
 export const config = parsed.data;
 export const frontendOrigins = getFrontendOrigins(config.FRONTEND_URL, config.FRONTEND_URLS);
 export default config;

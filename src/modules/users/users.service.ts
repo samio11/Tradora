@@ -191,11 +191,13 @@ const inviteMember = async (params: {
     metadata: { email: params.email, role: params.role },
   });
 
-  return invitation;
+  // Never expose the invitation secret token through the API.
+  const { token: _inviteToken, ...safeInvitation } = invitation;
+  return safeInvitation;
 };
 
 const listInvitations = async (organizationId: string) => {
-  return prisma.invitation.findMany({
+  const invitations = await prisma.invitation.findMany({
     where: { organizationId },
     include: {
       invitedBy: {
@@ -204,6 +206,8 @@ const listInvitations = async (organizationId: string) => {
     },
     orderBy: { createdAt: "desc" },
   });
+  // Strip the secret token so it is never leaked to clients.
+  return invitations.map(({ token: _token, ...invitation }) => invitation);
 };
 
 const acceptInvitation = async (token: string, userId: string, userEmail: string) => {
