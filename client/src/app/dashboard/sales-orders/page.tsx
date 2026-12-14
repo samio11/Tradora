@@ -12,6 +12,7 @@ import {
   ShoppingCart,
   Trash2,
 } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -68,6 +69,7 @@ export default function SalesOrdersPage() {
 
   const canWrite = hasPermission(memberRole, "order:write");
   const canDelete = hasPermission(memberRole, "order:delete");
+  const canRecordPayments = hasPermission(memberRole, "transaction:write");
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -86,7 +88,15 @@ export default function SalesOrdersPage() {
   );
 
   const { data: customersData } = useGetCustomersQuery({ limit: 100 }, { skip: !activeOrganization });
-  const { data: warehousesData } = useGetWarehousesQuery({ limit: 100 }, { skip: !activeOrganization });
+  const {
+    data: warehousesData,
+    isLoading: warehousesLoading,
+    isError: warehousesError,
+    refetch: refetchWarehouses,
+  } = useGetWarehousesQuery(
+    { limit: 100, isActive: true },
+    { skip: !activeOrganization }
+  );
   const { data: productsData } = useGetProductsQuery({ limit: 100 }, { skip: !activeOrganization });
 
   const [createSO, { isLoading: creating }] = useCreateSalesOrderMutation();
@@ -96,7 +106,6 @@ export default function SalesOrdersPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [warehouseId, setWarehouseId] = useState("");
-  const [initialStatus, setInitialStatus] = useState<"DRAFT" | "CONFIRMED">("CONFIRMED");
   const [discountAmount, setDiscountAmount] = useState("0");
   const [taxRate, setTaxRate] = useState(activeOrganization?.defaultTaxRate ?? "0");
   const [shippingCost, setShippingCost] = useState("0");
@@ -119,11 +128,13 @@ export default function SalesOrdersPage() {
   const customers = customersData?.data ?? [];
   const warehouses = warehousesData?.data ?? [];
   const products = productsData?.data ?? [];
+  const selectedWarehouseId = warehouses.some((warehouse) => warehouse.id === warehouseId)
+    ? warehouseId
+    : warehouses[0]?.id ?? "";
 
   const openCreateModal = () => {
     setCustomerId(customers[0]?.id ?? "");
     setWarehouseId(warehouses[0]?.id ?? "");
-    setInitialStatus("CONFIRMED");
     setDiscountAmount("0");
     setTaxRate(activeOrganization?.defaultTaxRate ?? "0");
     setShippingCost("0");
@@ -163,16 +174,18 @@ export default function SalesOrdersPage() {
       return;
     }
 
+    const paidNow = Number(paidAmount || 0);
+
     try {
       await createSO({
         customerId,
-        warehouseId,
-        status: initialStatus,
+        warehouseId: selectedWarehouseId,
+        status: "DRAFT",
         discountAmount: Number(discountAmount || 0),
         taxRate: Number(taxRate || 0),
         shippingCost: Number(shippingCost || 0),
-        paidAmount: Number(paidAmount || 0),
-        paymentMethod,
+        paidAmount: canRecordPayments ? paidNow : 0,
+        ...(canRecordPayments && paidNow > 0 ? { paymentMethod } : {}),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
         items: validItems,
       }).unwrap();
@@ -392,9 +405,23 @@ export default function SalesOrdersPage() {
               </div>
               <div className="space-y-1.5">
                 <Label>Fulfillment Warehouse *</Label>
-                <Select value={warehouseId} onValueChange={setWarehouseId}>
+                <Select
+                  value={selectedWarehouseId}
+                  onValueChange={setWarehouseId}
+                  disabled={warehouses.length === 0}
+                >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select warehouse" />
+                    <SelectValue
+                      placeholder={
+                        warehousesLoading && warehouses.length === 0
+                          ? "Loading warehouses..."
+                          : warehousesError && warehouses.length === 0
+                            ? "Unable to load warehouses"
+                            : warehouses.length === 0
+                              ? "No active warehouses"
+                              : "Select warehouse"
+                      }
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     {warehouses.map((w) => (
@@ -404,25 +431,43 @@ export default function SalesOrdersPage() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label>Initial Status</Label>
-                <Select
-                  value={initialStatus}
-                  onValueChange={(v) => setInitialStatus(v as "DRAFT" | "CONFIRMED")}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="CONFIRMED">CONFIRMED (Deducts Stock)</SelectItem>
-                    <SelectItem value="DRAFT">DRAFT (No Stock Deduction)</SelectItem>
-                  </SelectContent>
-                </Select>
+                {warehousesError && warehouses.length === 0 && (
+                  <p className="text-xs text-destructive">
+                    Unable to load warehouses.{" "}
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="h-auto p-0 text-xs"
+                      onClick={() => void refetchWarehouses()}
+                    >
+                      Try again
+                    </Button>
+                  </p>
+                )}
+                {!warehousesLoading && !warehousesError && warehouses.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    No active warehouses are available.{" "}
+                    {hasPermission(memberRole, "warehouse:write") ? (
+                      <Link
+                        href="/dashboard/warehouses"
+                        className="font-medium text-primary underline-offset-4 hover:underline"
+                        onClick={() => setCreateOpen(false)}
+                      >
+                        Create or activate one
+                      </Link>
+                    ) : (
+                      "Ask an organization admin to create or activate one."
+                    )}
+                  </p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label>Payment Method</Label>
-                <Select value={paymentMethod} onValueChange={setPaymentMethod}>
+                <Select
+                  value={paymentMethod}
+                  onValueChange={setPaymentMethod}
+                  disabled={!canRecordPayments}
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -436,6 +481,9 @@ export default function SalesOrdersPage() {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+              <div className="sm:col-span-2 rounded-md border bg-muted/40 p-2 text-xs text-muted-foreground">
+                New sales orders start as DRAFT. Confirm a saved order to deduct stock.
               </div>
             </div>
 
@@ -585,8 +633,15 @@ export default function SalesOrdersPage() {
                   min={0}
                   value={paidAmount}
                   onChange={(e) => setPaidAmount(e.target.value)}
+                  disabled={!canRecordPayments}
                 />
               </div>
+              {!canRecordPayments && (
+                <p className="sm:col-span-4 text-xs text-muted-foreground">
+                  Payment entry requires transaction permission. Ask an organization admin to
+                  record customer payments.
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -621,7 +676,7 @@ export default function SalesOrdersPage() {
               <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>
                 {tCommon("cancel")}
               </Button>
-              <Button type="submit" disabled={creating || !customerId || !warehouseId}>
+              <Button type="submit" disabled={creating || !customerId || !selectedWarehouseId}>
                 {creating ? tCommon("saving") : t("createSO")}
               </Button>
             </DialogFooter>
