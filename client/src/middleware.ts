@@ -9,16 +9,12 @@ export function middleware(request: NextRequest) {
     Boolean(request.cookies.get("better-auth.session_token")?.value) ||
     Boolean(request.cookies.get("__Secure-better-auth.session_token")?.value);
 
-  if (pathname.startsWith("/dashboard") && !hasSessionCookie) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirectPath", pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
   if (AUTH_PAGES.includes(pathname) && hasSessionCookie) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
+  // The session cookie belongs to the separate API host; DashboardLayout
+  // validates the session with the API before rendering protected content.
   return NextResponse.next();
 }
 
