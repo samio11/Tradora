@@ -41,6 +41,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useUser } from "@/context/UserContext";
 import { formatCurrency, hasPermission, PAYMENT_METHODS } from "@/lib/constants";
+import { ProductWarehouseSuggestions } from "./ProductWarehouseSuggestions";
 import {
   getErrorMessage,
   useCreateSalesOrderMutation,
@@ -69,6 +70,7 @@ export default function SalesOrdersPage() {
 
   const canWrite = hasPermission(memberRole, "order:write");
   const canDelete = hasPermission(memberRole, "order:delete");
+  const canApprove = hasPermission(memberRole, "order:approve");
   const canRecordPayments = hasPermission(memberRole, "transaction:write");
 
   const [page, setPage] = useState(1);
@@ -281,6 +283,16 @@ export default function SalesOrdersPage() {
   const balanceDue = detail
     ? Math.max(0, Number(detail.grandTotal) - Number(detail.paidAmount))
     : 0;
+  const statusActions = detail
+    ? (["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const).filter(
+        (status) => {
+          if (status === detail.status) return false;
+          if (status === "CANCELLED") return canDelete;
+          if (status === "CONFIRMED" || !detail.stockDeducted) return canApprove;
+          return true;
+        }
+      )
+    : [];
 
   return (
     <div className="space-y-6">
@@ -542,6 +554,13 @@ export default function SalesOrdersPage() {
                           ))}
                         </SelectContent>
                       </Select>
+                      <ProductWarehouseSuggestions
+                        productId={item.productId}
+                        quantity={Number(item.quantity || 0)}
+                        warehouses={warehouses}
+                        selectedWarehouseId={selectedWarehouseId}
+                        onSelectWarehouse={setWarehouseId}
+                      />
                     </div>
                     <div className="sm:col-span-2">
                       <Label className="text-[11px]">Qty</Label>
@@ -833,95 +852,101 @@ export default function SalesOrdersPage() {
 
               {canWrite && (
                 <div className="no-print space-y-4 border-t pt-4">
-                  {balanceDue > 0 && detail.status !== "CANCELLED" && (
-                    <div className="flex flex-wrap items-end gap-2 rounded-lg border bg-muted/30 p-3">
-                      <div className="space-y-1">
-                        <Label className="text-xs">Record Payment ({detail.currency})</Label>
-                        <Input
-                          type="number"
-                          step="0.01"
-                          min={0.01}
-                          max={balanceDue}
-                          placeholder={String(balanceDue)}
-                          value={payAmount}
-                          onChange={(e) => setPayAmount(e.target.value)}
-                          className="h-8 w-36 text-xs"
-                        />
+                  {balanceDue > 0 &&
+                    detail.status !== "CANCELLED" &&
+                    canRecordPayments && (
+                      <div className="flex flex-wrap items-end gap-2 rounded-lg border bg-muted/30 p-3">
+                        <div className="space-y-1">
+                          <Label className="text-xs">Record Payment ({detail.currency})</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min={0.01}
+                            max={balanceDue}
+                            placeholder={String(balanceDue)}
+                            value={payAmount}
+                            onChange={(e) => setPayAmount(e.target.value)}
+                            className="h-8 w-36 text-xs"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs">Method</Label>
+                          <Select value={payMethod} onValueChange={setPayMethod}>
+                            <SelectTrigger className="h-8 w-44 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {PAYMENT_METHODS.filter(
+                                (m) => m.market === "BOTH" || m.market === market
+                              ).map((m) => (
+                                <SelectItem key={m.value} value={m.value}>
+                                  {m.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Button
+                          size="sm"
+                          className="h-8 gap-1.5 text-xs"
+                          disabled={updating || !payAmount || Number(payAmount) <= 0}
+                          onClick={async () => {
+                            try {
+                              await updateSO({
+                                id: detail.id,
+                                body: {
+                                  paymentAmount: Number(payAmount),
+                                  paymentMethod: payMethod,
+                                },
+                              }).unwrap();
+                              toast.success("Payment recorded");
+                              setPayAmount("");
+                            } catch (err) {
+                              toast.error(getErrorMessage(err));
+                            }
+                          }}
+                        >
+                          <CreditCard className="h-3.5 w-3.5" />
+                          Add Payment
+                        </Button>
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">Method</Label>
-                        <Select value={payMethod} onValueChange={setPayMethod}>
-                          <SelectTrigger className="h-8 w-44 text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {PAYMENT_METHODS.filter(
-                              (m) => m.market === "BOTH" || m.market === market
-                            ).map((m) => (
-                              <SelectItem key={m.value} value={m.value}>
-                                {m.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <Button
-                        size="sm"
-                        className="h-8 gap-1.5 text-xs"
-                        disabled={updating || !payAmount || Number(payAmount) <= 0}
-                        onClick={async () => {
-                          try {
-                            await updateSO({
-                              id: detail.id,
-                              body: {
-                                paymentAmount: Number(payAmount),
-                                paymentMethod: payMethod,
-                              },
-                            }).unwrap();
-                            toast.success("Payment recorded");
-                            setPayAmount("");
-                          } catch (err) {
-                            toast.error(getErrorMessage(err));
-                          }
-                        }}
-                      >
-                        <CreditCard className="h-3.5 w-3.5" />
-                        Add Payment
-                      </Button>
-                    </div>
                   )}
+                  {balanceDue > 0 &&
+                    detail.status !== "CANCELLED" &&
+                    !canRecordPayments && (
+                      <p className="text-xs text-muted-foreground">
+                        Recording customer payments requires transaction permission. Ask an
+                        organization admin to record this payment.
+                      </p>
+                    )}
 
-                  {!["DELIVERED", "CANCELLED"].includes(detail.status) && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-medium">Update Status:</span>
-                      {(["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const).map(
-                        (st) => {
-                          if (detail.status === st) return null;
-                          return (
-                            <Button
-                              key={st}
-                              size="sm"
-                              variant={st === "CANCELLED" ? "destructive" : "outline"}
-                              className="h-7 text-xs"
-                              disabled={updating}
-                              onClick={async () => {
-                                try {
-                                  await updateSO({
-                                    id: detail.id,
-                                    body: { status: st },
-                                  }).unwrap();
-                                  toast.success(`Sales order updated to ${st}`);
-                                } catch (err) {
-                                  toast.error(getErrorMessage(err));
-                                }
-                              }}
-                            >
-                              {st}
-                            </Button>
-                          );
-                        }
-                      )}
-                    </div>
+                  {!["DELIVERED", "CANCELLED"].includes(detail.status) &&
+                    statusActions.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-medium">Update Status:</span>
+                        {statusActions.map((st) => (
+                          <Button
+                            key={st}
+                            size="sm"
+                            variant={st === "CANCELLED" ? "destructive" : "outline"}
+                            className="h-7 text-xs"
+                            disabled={updating}
+                            onClick={async () => {
+                              try {
+                                await updateSO({
+                                  id: detail.id,
+                                  body: { status: st },
+                                }).unwrap();
+                                toast.success(`Sales order updated to ${st}`);
+                              } catch (err) {
+                                toast.error(getErrorMessage(err));
+                              }
+                            }}
+                          >
+                            {st}
+                          </Button>
+                        ))}
+                      </div>
                   )}
                 </div>
               )}

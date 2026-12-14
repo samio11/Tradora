@@ -1,3 +1,4 @@
+import { metric } from "@vercel/functions";
 import { Currency, PaymentMethod, PaymentStatus, Prisma, Role, SalesOrderStatus } from "@prisma/client";
 import prisma from "../../app/config/prisma.js";
 import { AppError } from "../../app/errors/AppError.js";
@@ -403,6 +404,19 @@ const updateSalesOrder = async (params: {
     throw new AppError(403, "Order confirmation permission is required before stock is committed");
   }
 
+  const hasPayment = params.paymentAmount !== undefined;
+  const hasStatusChange = params.status !== undefined;
+  const operation =
+    hasPayment && hasStatusChange
+      ? "payment_and_status"
+      : hasPayment
+        ? "payment"
+        : hasStatusChange
+          ? "status"
+          : "other";
+  const transactionStartedAt = performance.now();
+  let transactionOutcome: "success" | "error" = "error";
+
   const updated = await prisma.$transaction(async (tx) => {
     let stockDeducted = existing.stockDeducted;
 
@@ -506,7 +520,28 @@ const updateSalesOrder = async (params: {
     });
 
     return saved;
-  });
+  }, {
+    maxWait: 10_000,
+    timeout: 15_000,
+  })
+    .then((result) => {
+      transactionOutcome = "success";
+      return result;
+    })
+    .finally(() => {
+      metric("sales_orders.update.transaction", 1, {
+        operation,
+        outcome: transactionOutcome,
+      });
+      metric(
+        "sales_orders.update.transaction_duration_ms",
+        performance.now() - transactionStartedAt,
+        {
+          operation,
+          outcome: transactionOutcome,
+        }
+      );
+    });
 
   await invalidateOrgCache(params.organizationId, ["analytics", "inventory"]);
   if (params.memberRole === "STAFF" || params.memberRole === "MANAGER") {

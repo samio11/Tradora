@@ -135,6 +135,7 @@ export const ROLE_PERMISSIONS: Record<Role, Set<Permission>> = {
     "order:receive",
     "order:read",
     "order:write",
+    "order:approve",
     "shipment:read",
     "shipment:create",
     "shipment:update",
