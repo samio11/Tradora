@@ -49,7 +49,7 @@ export function CargoScene({ className }: { className?: string }) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.14;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1.5, 0.1, 300);
@@ -333,9 +333,9 @@ export function CargoScene({ className }: { className?: string }) {
     scene.add(dust);
 
     /* -------------------------------- render ------------------------------- */
-    const clock = new THREE.Clock();
     let rafId = 0;
-    let prevTime = 0;
+    let elapsed = 0;
+    let prevTime = performance.now();
     let pageVisible = true;
     let inView = true;
 
@@ -350,9 +350,11 @@ export function CargoScene({ className }: { className?: string }) {
     };
 
     const frame = () => {
-      const t = clock.getElapsedTime();
-      const dt = Math.min(t - prevTime, 0.05);
-      prevTime = t;
+      const now = performance.now();
+      const dt = Math.min((now - prevTime) / 1000, 0.05);
+      prevTime = now;
+      elapsed += dt;
+      const t = elapsed;
 
       pointerX += (targetPointerX - pointerX) * 0.06;
       pointerY += (targetPointerY - pointerY) * 0.06;
@@ -397,7 +399,8 @@ export function CargoScene({ className }: { className?: string }) {
         renderer.render(scene, camera);
         return;
       }
-      clock.getDelta();
+      // Reset the frame delta so a pause/resume never produces a time jump.
+      prevTime = performance.now();
       rafId = requestAnimationFrame(frame);
     };
 

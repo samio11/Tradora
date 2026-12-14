@@ -5,6 +5,7 @@ import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import { toNodeHandler } from "better-auth/node";
 import config, { frontendOrigins } from "./app/config/index.js";
+import { isOriginAllowed } from "./app/config/origins.js";
 import { auth } from "./app/config/auth.js";
 import { httpLogger } from "./app/config/logger.js";
 import prisma from "./app/config/prisma.js";
@@ -26,9 +27,13 @@ app.use(
   })
 );
 
+// Origins permitted for browser cross-origin calls: configured frontend URLs
+// (supporting `*` wildcards) plus the backend's own URL.
+const allowedOrigins = [...frontendOrigins, config.BACKEND_URL];
+
 app.use(
   cors({
-    origin: [...frontendOrigins, config.BACKEND_URL],
+    origin: (origin, callback) => callback(null, isOriginAllowed(origin, allowedOrigins)),
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "x-organization-id"],

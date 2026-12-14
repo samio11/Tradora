@@ -103,6 +103,17 @@ if (parsed.data.NODE_ENV === "production") {
         "Set strong values via environment variables."
     );
   }
+
+  // A localhost FRONTEND_URL in production means every browser cross-origin call
+  // (and Better Auth origin check) will be rejected — warn loudly so it is not
+  // mistaken for an application bug.
+  if (/localhost|127\.0\.0\.1/i.test(parsed.data.FRONTEND_URL)) {
+    console.warn(
+      "[config] FRONTEND_URL still points at localhost in production. " +
+        "Set FRONTEND_URL (and/or FRONTEND_URLS) to your deployed frontend origin, " +
+        "otherwise browser requests will fail CORS."
+    );
+  }
 }
 
 export const config = parsed.data;
