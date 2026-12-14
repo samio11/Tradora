@@ -15,12 +15,9 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 px-6 py-14 text-center">
-      <div className="relative mb-4">
-        <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl" />
-        <div className="relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-primary/12 to-accent/12 text-primary ring-1 ring-inset ring-border [&_svg]:h-6 [&_svg]:w-6">
-          {icon ?? <Inbox />}
-        </div>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-14 text-center">
+      <div className="mb-4 grid h-12 w-12 place-items-center rounded-lg bg-muted text-muted-foreground [&_svg]:h-5 [&_svg]:w-5">
+        {icon ?? <Inbox />}
       </div>
       <h3 className="text-sm font-semibold tracking-tight">{title}</h3>
       {description && (

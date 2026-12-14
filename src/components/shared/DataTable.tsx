@@ -76,7 +76,7 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <div className="overflow-x-auto">
           <Table className="min-w-[680px]">
             <TableHeader className="bg-muted/40">
@@ -113,7 +113,7 @@ export function DataTable<TData, TValue>({
                   key={row.id}
                   onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                   className={cn(
-                    "group border-border/60 transition-colors hover:bg-primary/[0.035]",
+                    "group border-border transition-colors hover:bg-primary/[0.035]",
                     onRowClick && "cursor-pointer"
                   )}
                 >

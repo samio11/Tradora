@@ -162,7 +162,7 @@ export default function WarehousesPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-3 shadow-xs sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-xs sm:flex-row sm:items-center">
         <div className="relative w-full sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -242,7 +242,7 @@ export default function WarehousesPage() {
                 </CardHeader>
 
                 <CardContent className="space-y-3 text-xs">
-                  <div className="grid grid-cols-3 gap-2 rounded-lg border border-border/60 bg-muted/40 p-2.5 text-center">
+                  <div className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-muted/40 p-2.5 text-center">
                     <div>
                       <p className="text-muted-foreground">SKUs</p>
                       <p className="num mt-0.5 text-sm font-semibold">{w.skuCount ?? 0}</p>
@@ -282,7 +282,7 @@ export default function WarehousesPage() {
                   )}
                 </CardContent>
 
-                <CardFooter className="flex justify-between border-t border-border/60 pt-3">
+                <CardFooter className="flex justify-between border-t border-border pt-3">
                   <Button
                     size="sm"
                     variant="outline"

@@ -27,7 +27,7 @@ export function PageHeader({
     <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between", className)}>
       <div className="flex min-w-0 items-start gap-3.5">
         {icon && (
-          <div className="hidden h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/15 sm:grid">
+          <div className="hidden h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary sm:grid">
             {icon}
           </div>
         )}

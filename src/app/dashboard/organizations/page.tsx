@@ -180,7 +180,7 @@ export default function OrganizationsPage() {
                   <p>Timezone: {org.timezone}</p>
                   <p>Default Tax: {org.defaultTaxRate}%</p>
                 </CardContent>
-                <CardFooter className="flex justify-between gap-2 border-t border-border/60 pt-3">
+                <CardFooter className="flex justify-between gap-2 border-t border-border pt-3">
                   <Button
                     size="sm"
                     variant={isActive ? "secondary" : "default"}

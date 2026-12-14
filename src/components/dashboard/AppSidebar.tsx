@@ -101,11 +101,11 @@ export function AppSidebar() {
     .filter((group) => group.items.length > 0);
 
   return (
-    <Sidebar collapsible="icon" className="no-print border-r border-sidebar-border/80">
-      <SidebarHeader className="border-b border-sidebar-border/80 px-3 py-3.5">
+    <Sidebar collapsible="icon" className="no-print border-r border-sidebar-border">
+      <SidebarHeader className="border-b border-sidebar-border px-3 py-3.5">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2.5 rounded-lg font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="flex items-center gap-2.5 rounded-md font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <BrandLogo size="md" showText={false} className="shrink-0" />
           <div className="flex min-w-0 flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
@@ -142,7 +142,7 @@ export function AppSidebar() {
                           asChild
                           isActive={active}
                           tooltip={item.label}
-                          className="relative h-9 rounded-lg px-3 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-primary/10 data-[active=true]:font-semibold data-[active=true]:text-primary dark:data-[active=true]:bg-primary/15 dark:data-[active=true]:text-primary"
+                          className="relative h-9 rounded-md px-3 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-primary/10 data-[active=true]:font-semibold data-[active=true]:text-primary dark:data-[active=true]:bg-primary/15 dark:data-[active=true]:text-primary"
                         >
                           <Link href={item.href}>
                             {active && (
@@ -162,9 +162,9 @@ export function AppSidebar() {
         })}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border/80 p-3 group-data-[collapsible=icon]:hidden">
+      <SidebarFooter className="border-t border-sidebar-border p-3 group-data-[collapsible=icon]:hidden">
         {activeOrganization ? (
-          <div className="flex items-center justify-between rounded-lg bg-sidebar-accent/60 px-3 py-2 text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between rounded-md bg-sidebar-accent/60 px-3 py-2 text-[11px] text-muted-foreground">
             <span className="truncate font-medium">{activeOrganization.country}</span>
             <span className="rounded-md bg-background px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground shadow-xs">
               {activeOrganization.currency}

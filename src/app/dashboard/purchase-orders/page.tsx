@@ -324,7 +324,7 @@ export default function PurchaseOrdersPage() {
           }
         />
 
-        <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-3 shadow-xs sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-xs sm:flex-row sm:items-center">
           <div className="relative w-full sm:max-w-xs">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -644,7 +644,7 @@ export default function PurchaseOrdersPage() {
               <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
                 <div className="flex items-start gap-3">
                   <RemoteImage
-                    src={detail.organization?.logo || activeOrganization?.logo || "/logo.png"}
+                    src={detail.organization?.logo || activeOrganization?.logo || "/logo.svg"}
                     alt={detail.organization?.name ?? activeOrganization?.name ?? "Tradora"}
                     fallback={<Building2 className="h-4 w-4" aria-hidden="true" />}
                     className="h-11 w-11 rounded-lg border bg-white object-contain p-0.5"

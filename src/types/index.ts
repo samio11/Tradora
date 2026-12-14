@@ -73,7 +73,6 @@ export interface Invitation {
   id: string;
   email: string;
   role: OrgRole;
-  token: string;
   status: "PENDING" | "ACCEPTED" | "EXPIRED" | "CANCELLED";
   expiresAt: string;
   createdAt: string;

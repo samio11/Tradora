@@ -67,7 +67,7 @@ export default function NotificationsPage() {
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-20 animate-pulse rounded-xl border border-border/70 bg-card" />
+            <div key={i} className="h-20 animate-pulse rounded-xl border border-border bg-card" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -83,7 +83,7 @@ export default function NotificationsPage() {
               key={n.id}
               className={`flex flex-col justify-between gap-3 rounded-xl border bg-card p-4 shadow-xs transition sm:flex-row sm:items-center ${
                 n.isRead
-                  ? "border-border/70 opacity-80"
+                  ? "border-border opacity-80"
                   : "border-primary/30 ring-1 ring-inset ring-primary/10"
               }`}
             >

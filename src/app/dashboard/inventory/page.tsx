@@ -378,7 +378,7 @@ export default function InventoryPage() {
       </div>
 
       {/* Tabs */}
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border/70 bg-card p-1 shadow-xs">
+      <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-xs">
         <Button
           size="sm"
           variant={tab === "stock" ? "default" : "ghost"}
@@ -410,7 +410,7 @@ export default function InventoryPage() {
 
       {tab === "stock" && (
         <>
-          <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-3 shadow-xs sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-xs sm:flex-row sm:items-center">
             <div className="relative w-full sm:max-w-xs">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
